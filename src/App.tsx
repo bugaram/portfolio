@@ -94,7 +94,7 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-2 sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-3">
-        <div className="order-1 flex items-center gap-1 rounded-full border border-line p-1">
+        <div className="order-1 flex items-center gap-1 rounded-full border border-line bg-card p-1">
           <button
             onClick={() => setView("home")}
             aria-current={view === "home" ? "page" : undefined}
@@ -117,7 +117,7 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
         </div>
         <TooltipProvider delayDuration={120} skipDelayDuration={200}>
           <div className="order-2 flex items-center gap-2 sm:order-3">
-            <div className="flex items-center gap-1 rounded-lg border border-line p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-line bg-card p-1">
               {([["pt", "Português"], ["en", "English"]] as const).map(([l, name]) => (
                 <Tooltip key={l}>
                   <TooltipTrigger asChild>

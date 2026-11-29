@@ -61,7 +61,7 @@ export const THEMES: readonly Theme[] = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const DEFAULT_THEME: ThemeId = ((import.meta.env.VITE_DEFAULT_THEME ?? import.meta.env.DEFAULT_THEME ?? "sky") as ThemeId);
+export const DEFAULT_THEME: ThemeId = "paper";
 
 export const THEME_KEY = "portfolio.theme";
 
@@ -93,7 +93,11 @@ export function themeWipe(x: number, y: number, color: string) {
 export const DARK_KEY = "portfolio.dark";
 
 export function isDark() {
-  try { return localStorage.getItem(DARK_KEY) === "1"; } catch { return false; }
+  try {
+    const v = localStorage.getItem(DARK_KEY);
+    // Sem preferência salva, abre no escuro (paper escuro como padrão).
+    return v === null ? true : v === "1";
+  } catch { return true; }
 }
 
 function darkTheme(accent: string, accentStrong: string, glow: string): Theme["tokens"] {
