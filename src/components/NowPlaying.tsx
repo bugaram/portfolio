@@ -139,7 +139,7 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
         {np ? (
           <motion.article
             key="playing"
-            className="presence-card block w-full max-w-[440px] p-4 sm:p-5"
+            className="presence-card block w-full min-w-0 max-w-[440px] overflow-hidden p-4 sm:p-5"
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}

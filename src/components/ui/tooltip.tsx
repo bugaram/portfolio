@@ -62,7 +62,7 @@ export function Hint({
       <Tooltip open={open} onOpenChange={() => {}}>
         <span
           ref={triggerRef}
-          className={`inline-flex min-w-0 ${className}`}
+          className={`inline-flex max-w-full min-w-0 overflow-hidden ${className}`}
           onClick={() => setOpen((v) => !v)}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
