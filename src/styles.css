@@ -229,6 +229,30 @@ p { text-wrap: pretty; }
 .presence-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-strong)); transition: width 0.3s linear; }
 .presence-meta { font-variant-numeric: tabular-nums; }
 
+/* home de uma tela — compacta sem trocar pele */
+.home-compact { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.home-compact .hero-glow { gap: 1rem; }
+.home-compact .space-y-5 > * + * { margin-top: 0.75rem; }
+.home-compact .space-y-6 > * + * { margin-top: 0.85rem; }
+.home-compact h1 { font-size: clamp(2.2rem, 4vw, 3.25rem); }
+.home-compact .card { padding: 1rem; }
+.home-compact .card img.h-20 { width: 3rem; height: 3rem; }
+.home-compact .presence-art { width: 88px; height: 88px; }
+.home-compact .presence-card { padding: 0.75rem; }
+.home-compact .stack-cinema { margin-top: 0; }
+.home-compact .stack-featured { min-height: 48px; }
+.home-compact .stack-featured-icon { width: 40px; height: 40px; }
+.home-compact .stack-featured-icon svg { width: 22px; height: 22px; }
+.home-compact .stack-featured-name { font-size: 1.5rem; }
+.home-compact .stack-arc-scroll { padding: 1rem 0.5rem 0.25rem; }
+.home-compact .stack-arc { height: 70px; }
+.home-compact .stack-node { width: 30px; height: 30px; }
+.home-compact .stack-node svg { width: 16px; height: 16px; }
+.home-compact .stack-node-tip { display: none; }
+.home-compact ul.grid li a { padding: 0.6rem; }
+.home-compact ul.grid { gap: 0.5rem; }
+.home-compact ul.grid li a p { display: none; }
+
 /* centered section titles */
 .section-title {
   margin-left: auto; margin-right: auto;

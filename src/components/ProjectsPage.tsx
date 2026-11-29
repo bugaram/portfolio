@@ -26,7 +26,7 @@ export default function ProjectsPage({ apiBase }: { apiBase: string }) {
   return match ? <Detail apiBase={apiBase} owner={decodeURIComponent(match[1])} repo={decodeURIComponent(match[2])} /> : <List apiBase={apiBase} />;
 }
 
-function List({ apiBase }: { apiBase: string }) {
+export function List({ apiBase, compact = false }: { apiBase: string; compact?: boolean }) {
   const [projects, setProjects] = useState<ProjectCard[]>([]);
   const [state, setState] = useState<"loading" | "error" | "none" | "ok">("loading");
 
@@ -44,18 +44,18 @@ function List({ apiBase }: { apiBase: string }) {
   }, [apiBase]);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12">
-      <a href="/" className="text-sm text-muted">← home</a>
-      <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Projetos</h1>
-      <p className="mt-3 text-sm text-muted">{state === "error" ? "sem acesso ao GitHub agora" : state === "ok" ? `${projects.length} repositório(s)` : ""}</p>
+    <main className={compact ? "min-w-0" : "mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12"}>
+      {!compact ? <a href="/" className="text-sm text-muted">← home</a> : null}
+      {!compact ? <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Projetos</h1> : null}
+      {!compact ? <p className="mt-3 text-sm text-muted">{state === "error" ? "sem acesso ao GitHub agora" : state === "ok" ? `${projects.length} repositório(s)` : ""}</p> : null}
       {state === "loading" ? <p className="mt-8 text-muted">carregando…</p> : null}
       {state === "error" ? <a className="mt-8 inline-block text-accent-strong" href="https://github.com/">fallback GitHub</a> : null}
       {state === "none" ? (
         <a href="https://github.com/" className="card mt-10 block p-8 text-center transition-colors hover:border-accent"><p className="font-display text-lg">Ver no GitHub</p></a>
       ) : null}
       {projects.length > 0 ? (
-        <ul className="mt-8 grid gap-4 md:grid-cols-2">
-          {projects.map((p, i) => {
+        <ul className={`${compact ? "mt-0" : "mt-8"} grid gap-4 md:grid-cols-2`}>
+          {(compact ? projects.slice(0, 6) : projects).map((p, i) => {
             const full = p.fullName ?? p.url.replace(/^https?:\/\/github.com\//, "");
             return (
               <motion.li
@@ -65,7 +65,7 @@ function List({ apiBase }: { apiBase: string }) {
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: i * 0.04 }}
               >
-                <a href={`/projetos/${full}`} className="card group block h-full p-6 text-left transition-colors hover:border-accent focus-ring">
+                <a href={`/projetos/${full}`} className={`card group block h-full ${compact ? "p-4" : "p-6"} text-left transition-colors hover:border-accent focus-ring`}>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-lg font-medium group-hover:text-accent">{p.name}</h2>
                     {p.stars > 0 && <span className="text-xs text-muted">★ {p.stars}</span>}
