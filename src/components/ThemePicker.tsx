@@ -15,7 +15,7 @@ function Skeleton({ theme }: { theme: Theme }) {
   return (
     <div
       className="theme-skeleton"
-      style={{ backgroundColor: `color-mix(in srgb, ${c.glow} 34%, ${c.bg})`, backgroundImage: background === "none" ? undefined : background }}
+      style={{ backgroundColor: `color-mix(in srgb, ${c.accent} 26%, color-mix(in srgb, ${c.glow} 34%, ${c.bg}))`, backgroundImage: background === "none" ? undefined : background }}
       aria-hidden="true"
     >
       <span className="theme-skeleton-band" style={{ background: c.surface, borderColor: c.line }} />
