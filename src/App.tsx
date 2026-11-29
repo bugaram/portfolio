@@ -47,11 +47,11 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <span><SmartText text={lang === "en" ? "Since 2018" : "Desde 2018"} lang={lang} /></span>
+              <span><SmartText text={lang === "en" ? "Coding for 4 years" : "Código há 4 anos"} lang={lang} /></span>
               <span className="text-line">•</span>
-              <span><SmartText text={lang === "en" ? "Pro dev since 2021" : "Dev profissional desde 2021"} lang={lang} /></span>
+              <span><SmartText text={lang === "en" ? "Open source" : "Open source"} lang={lang} /></span>
               <span className="text-line">•</span>
-              <span>cybersecurity · Rust</span>
+              <span>fullstack</span>
             </div>
           </Reveal>
         </div>
