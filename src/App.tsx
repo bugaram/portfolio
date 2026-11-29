@@ -4,7 +4,7 @@ import { GitBranch } from "@phosphor-icons/react";
 import { ageOn, profile, socials } from "./data/profile";
 import useGithubProfile, { type GithubProfile } from "./hooks/useGithubProfile";
 import { STRINGS, bio, type Lang, LANG_KEY } from "./i18n";
-import { applyTheme, isThemeId, DEFAULT_THEME, THEME_KEY, type ThemeId } from "./themes";
+import { applyTheme, isDark, isThemeId, themeWipe, DEFAULT_THEME, THEMES, THEME_KEY, type ThemeId } from "./themes";
 import Reveal from "./components/Reveal";
 import LanguageCinema from "./components/LanguageCinema";
 import NowPlaying from "./components/NowPlaying";
@@ -82,7 +82,7 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
   lang: Lang;
   setLang: (l: Lang) => void;
   theme: ThemeId;
-  setTheme: (t: ThemeId) => void;
+  setTheme: (t: ThemeId, origin?: { x: number; y: number }, dark?: boolean) => void;
 }) {
   const s = STRINGS[lang];
   return (
@@ -109,17 +109,20 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
         </div>
         <div className="order-2 flex items-center gap-2 sm:order-3">
           <div className="flex items-center gap-1 rounded-lg border border-line p-1">
-            {(["pt", "en"] as Lang[]).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className={`rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "text-muted"}`}
-              >
-                {l.toUpperCase()}
-              </button>
+            {([["pt", "Português"], ["en", "English"]] as const).map(([l, name]) => (
+              <span key={l} className="hint-wrap" data-tip={name}>
+                <button
+                  onClick={() => setLang(l)}
+                  className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "text-muted"}`}
+                >
+                  {l.toUpperCase()}
+                </button>
+              </span>
             ))}
           </div>
-          <ThemePicker value={theme} onChange={setTheme} label={s.theme} lang={lang} />
+          <span className="hint-wrap" data-tip={s.theme}>
+            <ThemePicker value={theme} onChange={setTheme} label={s.theme} lang={lang} />
+          </span>
         </div>
       </div>
     </nav>
@@ -150,9 +153,12 @@ export default function App() {
     try { localStorage.setItem(LANG_KEY, l); } catch { }
   }
 
-  function setTheme(t: ThemeId) {
+  function setTheme(t: ThemeId, origin?: { x: number; y: number }, dark?: boolean) {
+    const tokens = (THEMES.find((item) => item.id === t) ?? THEMES[0]).tokens;
+    const point = origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    themeWipe(point.x, point.y, dark ?? isDark() ? tokens.ink : tokens.accentStrong);
     setThemeState(t);
-    applyTheme(t);
+    applyTheme(t, dark ?? isDark());
   }
 
   useEffect(() => { applyTheme(theme); }, []);

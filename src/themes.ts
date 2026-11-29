@@ -70,11 +70,64 @@ export function isThemeId(v: unknown): v is ThemeId {
   return typeof v === "string" && THEMES.some((t) => t.id === v);
 }
 
-export function applyTheme(id: ThemeId) {
+export function themeWipe(x: number, y: number, color: string) {
+  const el = document.createElement("div");
+  el.className = "theme-wipe";
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.background = color;
+  document.body.appendChild(el);
+  const radius = Math.hypot(window.innerWidth, window.innerHeight);
+  const animation = el.animate(
+    [
+      { clipPath: "circle(0px at 0px 0px)", opacity: 0.85 },
+      { clipPath: `circle(${radius}px at 0px 0px)`, opacity: 0.85 },
+      { clipPath: `circle(${radius}px at 0px 0px)`, opacity: 0 },
+    ],
+    { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+  );
+  animation.onfinish = () => el.remove();
+}
+
+export const DARK_KEY = "portfolio.dark";
+
+export function isDark() {
+  try { return localStorage.getItem(DARK_KEY) === "1"; } catch { return false; }
+}
+
+function mix(hex: string, target: string, amount: number): string {
+  const parse = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b] = parse(hex);
+  const [tr, tg, tb] = parse(target);
+  const out = [r, g, b].map((v, i) => Math.round(v + ([tr, tg, tb][i] - v) * amount));
+  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function darkTokens(c: Theme["tokens"]): Theme["tokens"] {
+  const ink = mix(c.ink, "#ffffff", 0.88);
+  const accent = mix(c.accent, ink, 0.42);
+  const compact = `radial-gradient(70rem 44rem at 8% -6%, ${mix(c.glow, "#000000", 0.86)}, transparent 62%), radial-gradient(58rem 38rem at 100% 8%, ${mix(c.accent, "#000000", 0.9)}, transparent 58%)`;
+  return {
+    bg: mix(c.bg, "#050506", 0.94),
+    surface: mix(c.surface, "#0a0a0d", 0.9),
+    surface2: mix(c.surface2, "#101014", 0.86),
+    ink,
+    muted: mix(c.muted, ink, 0.5),
+    subtle: mix(c.subtle, ink, 0.38),
+    line: mix(c.line, "#000000", 0.78),
+    accent,
+    accentStrong: mix(c.accentStrong, ink, 0.58),
+    accentInk: mix(c.bg, "#000000", 0.92),
+    glow: mix(c.glow, "#000000", 0.88),
+    background: compact,
+  };
+}
+
+export function applyTheme(id: ThemeId, dark = isDark()) {
   const run = () => {
     const theme = THEMES.find((t) => t.id === id) ?? THEMES[0];
+    const c = dark ? darkTokens(theme.tokens) : theme.tokens;
     const root = document.documentElement;
-    const c = theme.tokens;
     const map: Record<string, string> = {
       "--color-bg": c.bg, "--color-surface": c.surface, "--color-surface-2": c.surface2,
       "--color-ink": c.ink, "--color-muted": c.muted, "--color-subtle": c.subtle,
@@ -84,10 +137,14 @@ export function applyTheme(id: ThemeId) {
     for (const [k, v] of Object.entries(map)) root.style.setProperty(k, v);
     root.style.setProperty("--app-background", c.background);
     root.dataset.theme = id;
-    root.style.colorScheme = "light";
-    document.body.style.colorScheme = "light";
-    try { localStorage.setItem(THEME_KEY, id); } catch { }
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { id, accent: c.accent, accentStrong: c.accentStrong } }));
+    root.dataset.dark = dark ? "1" : "0";
+    root.style.colorScheme = dark ? "dark" : "light";
+    document.body.style.colorScheme = dark ? "dark" : "light";
+    try {
+      localStorage.setItem(THEME_KEY, id);
+      localStorage.setItem(DARK_KEY, dark ? "1" : "0");
+    } catch { }
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { id, dark, accent: c.accent, accentStrong: c.accentStrong } }));
     const flash = document.createElement("div");
     flash.className = "theme-flash";
     flash.style.setProperty("--flash", c.accentStrong);

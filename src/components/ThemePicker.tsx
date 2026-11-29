@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../motionPrefs";
-import { Check, Palette, X } from "@phosphor-icons/react";
-import { THEMES, type Theme, type ThemeId } from "../themes";
+import { Check, Moon, Palette, Sun, X } from "@phosphor-icons/react";
+import { THEMES, isDark, type Theme, type ThemeId } from "../themes";
 import { STRINGS, type Lang } from "../i18n";
 
-function Skeleton({ theme }: { theme: Theme }) {
-  const c = theme.tokens;
+function Skeleton({ theme, dark = false }: { theme: Theme; dark?: boolean }) {
+  const raw = theme.tokens;
+  const c = dark ? {
+    ...raw,
+    bg: `color-mix(in srgb, ${raw.bg} 6%, #050506)`,
+    surface: `color-mix(in srgb, ${raw.surface} 10%, #0a0a0d)`,
+    surface2: `color-mix(in srgb, ${raw.surface2} 14%, #101014)`,
+    ink: `color-mix(in srgb, ${raw.ink} 88%, #ffffff)`,
+    line: `color-mix(in srgb, ${raw.line} 22%, #000000)`,
+    accent: `color-mix(in srgb, ${raw.accent} 42%, color-mix(in srgb, ${raw.ink} 88%, #ffffff))`,
+    accentStrong: raw.accentStrong,
+    glow: `color-mix(in srgb, ${raw.glow} 12%, #000000)`,
+  } : raw;
   // O background do tema usa var(--color-*); dentro do modal essas vars são do tema ativo.
   // Substituir pelos valores do próprio tema mantém cada preview com a sua cor.
   const background = c.background
@@ -15,7 +26,7 @@ function Skeleton({ theme }: { theme: Theme }) {
   return (
     <div
       className="theme-skeleton"
-      style={{ backgroundColor: `color-mix(in srgb, ${c.accent} 26%, color-mix(in srgb, ${c.glow} 34%, ${c.bg}))`, backgroundImage: background === "none" ? undefined : background }}
+      style={{ backgroundColor: dark ? c.bg : `color-mix(in srgb, ${c.accent} 26%, color-mix(in srgb, ${c.glow} 34%, ${c.bg}))`, backgroundImage: background === "none" ? undefined : background }}
       aria-hidden="true"
     >
       <span className="theme-skeleton-band" style={{ background: c.surface, borderColor: c.line }} />
@@ -32,7 +43,7 @@ export default function ThemePicker({
   lang,
 }: {
   value: ThemeId;
-  onChange: (t: ThemeId) => void;
+  onChange: (t: ThemeId, origin?: { x: number; y: number }, dark?: boolean) => void;
   label: string;
   lang: Lang;
 }) {
@@ -40,7 +51,24 @@ export default function ThemePicker({
   const reduce = useReducedMotion();
   const s = STRINGS[lang];
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [dark, setDark] = useState(isDark);
   const current = THEMES.find((t) => t.id === value) ?? THEMES[0];
+
+  function originOf(e: { currentTarget: Element }): { x: number; y: number } {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }
+
+  function choose(t: ThemeId, e: { currentTarget: Element }, close = true) {
+    onChange(t, originOf(e));
+    if (close) setOpen(false);
+  }
+
+  function toggleDark(e: { currentTarget: Element }) {
+    const next = !dark;
+    setDark(next);
+    onChange(value, originOf(e), next);
+  }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -122,7 +150,7 @@ export default function ThemePicker({
                         key={theme.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => { onChange(theme.id); setOpen(false); }}
+                        onClick={(e) => choose(theme.id, e)}
                         className={`theme-option focus-ring rounded-xl border p-1.5 text-left transition-colors ${
                           active
                             ? "border-accent-strong bg-surface-2"
@@ -130,7 +158,7 @@ export default function ThemePicker({
                         }`}
                       >
                         <div className="relative">
-                          <Skeleton theme={theme} />
+                          <Skeleton theme={theme} dark={dark} />
                           {active ? (
                             <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-accent-strong text-accent-ink shadow-sm">
                               <Check size={10} weight="bold" />
@@ -154,7 +182,30 @@ export default function ThemePicker({
 
               <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-[11px] text-muted">
                 <span>{current.name}</span>
-                <span className="h-2 w-2 rounded-full border border-line" style={{ background: current.tokens.accent }} />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleDark}
+                    aria-pressed={dark}
+                    aria-label={lang === "pt" ? "Alternar tema escuro" : "Toggle dark theme"}
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-medium transition-colors hover:border-accent-strong hover:text-accent-strong"
+                  >
+                    <span className="grid h-4 w-4 place-items-center">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={dark ? "moon" : "sun"}
+                          initial={reduce ? false : { opacity: 0, rotate: -90, scale: 0.5 }}
+                          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                          exit={reduce ? { opacity: 0 } : { opacity: 0, rotate: 90, scale: 0.5 }}
+                          transition={{ duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          {dark ? <Moon size={13} weight="fill" /> : <Sun size={13} weight="fill" />}
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
+                    {lang === "pt" ? (dark ? "claro" : "escuro") : (dark ? "light" : "dark")}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

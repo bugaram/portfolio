@@ -18,12 +18,15 @@
 }
 
 :root { color-scheme: light; }
+html:not([data-dark="1"]) body {
+  background-color: color-mix(in srgb, var(--color-accent) 26%, color-mix(in srgb, var(--color-glow) 34%, var(--color-bg)));
+}
 html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 section[id] { scroll-margin-top: 5.5rem; }
 
 body {
   margin: 0;
-  background-color: color-mix(in srgb, var(--color-accent) 26%, color-mix(in srgb, var(--color-glow) 34%, var(--color-bg)));
+  background-color: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -94,6 +97,31 @@ p { text-wrap: pretty; }
   background: color-mix(in srgb, var(--color-surface) 88%, transparent); color: var(--color-muted);
 }
 .chip:hover { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
+
+/* hint com swipe — nome ao passar o mouse */
+.hint-wrap { position: relative; display: inline-flex; }
+.hint-wrap::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 10px);
+  transform: translate(-50%, 7px);
+  z-index: 70; pointer-events: none;
+  border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-line) 70%, var(--color-muted));
+  background: var(--color-surface); color: var(--color-ink);
+  padding: 0.35rem 0.6rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--color-ink) 55%, transparent);
+  opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.hint-wrap:hover::after { opacity: 1; transform: translate(-50%, 0); }
+.hint-wrap:focus-within:not(:hover)::after { opacity: 0; transform: translate(-50%, 7px); }
+.hint-wrap:has([aria-expanded="true"])::after { opacity: 0; }
+.hint-chip { position: relative; overflow: hidden; }
+.hint-chip::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.24) 50%, transparent 75%);
+}
+.hint-chip:hover::before,
+.hint-chip:focus-visible::before { transform: translateX(120%); transition: transform 0.7s ease-out; }
 
 /* inline years and links */
 .year-hint {
@@ -185,6 +213,11 @@ p { text-wrap: pretty; }
   mix-blend-mode: soft-light;
   animation: theme-flash 620ms ease-out forwards;
 }
+.theme-wipe {
+  position: fixed; width: 1px; height: 1px; z-index: 80;
+  pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%);
+}
+
 @keyframes theme-flash {
   0% { opacity: 0.55; }
   35% { opacity: 0.22; }
