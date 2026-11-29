@@ -17,11 +17,11 @@ const apiBase = import.meta.env.VITE_API_URL ?? "";
 
 function Identity({ identity }: { identity: GithubProfile }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center justify-center gap-3 text-left">
       <img
         src={identity.avatarUrl}
         alt={`Avatar GitHub de @${identity.login}`}
-        className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-1 ring-line"
+        className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-1 ring-line"
       />
       <div className="min-w-0">
         <p className="truncate font-display text-xl font-medium">{identity.name}</p>
@@ -39,10 +39,12 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
   return (
     <div className="home-compact relative isolate min-w-0 px-5 py-6">
       <div className="bg-grid pointer-events-none absolute inset-0 -z-10" />
-      <div className="hero-glow relative mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <div className="min-w-0 space-y-4">
+      <div className="hero-glow relative mx-auto grid w-full max-w-6xl items-center justify-items-center gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <div className="flex min-w-0 flex-col items-center space-y-4 text-center">
           <Reveal><Identity identity={identity} /></Reveal>
-          <Reveal delay={0.05}><NowPlaying lang={lang} apiBase={apiBase} variant="hero" /></Reveal>
+          <Reveal delay={0.05} className="w-full max-w-md">
+            <NowPlaying lang={lang} apiBase={apiBase} variant="hero" />
+          </Reveal>
           <Reveal delay={0.1}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               <span><SmartText text={lang === "en" ? "Since 2018" : "Desde 2018"} lang={lang} /></span>
@@ -54,7 +56,7 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
           </Reveal>
         </div>
 
-        <div className="min-w-0 space-y-4">
+        <div className="flex min-w-0 flex-col items-center space-y-4 text-center">
           <Reveal>
             <h1 className="text-4xl font-bold leading-[1.02] sm:text-5xl lg:text-6xl">
               {s.heroTitle1}<br /><span className="text-accent">{identity.name}{s.heroTitle2}</span>
@@ -85,7 +87,7 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
 }) {
   const s = STRINGS[lang];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/85 backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-40">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2.5">
         <div className="flex items-center gap-1 rounded-full border border-line p-1">
           <button

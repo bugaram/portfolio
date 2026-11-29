@@ -237,8 +237,9 @@ p { text-wrap: pretty; }
 .home-compact h1 { font-size: clamp(2.2rem, 4vw, 3.25rem); }
 .home-compact .card { padding: 1rem; }
 .home-compact .card img.h-20 { width: 3rem; height: 3rem; }
-.home-compact .presence-art { width: 88px; height: 88px; }
-.home-compact .presence-card { padding: 0.75rem; }
+.home-compact .presence-art { width: 112px; height: 112px; }
+.home-compact .presence-card { padding: 1rem; width: 100%; max-width: none; }
+.home-compact .presence-card > div { gap: 1rem; }
 .home-compact .stack-cinema { margin-top: 0; }
 .home-compact .stack-featured { min-height: 48px; }
 .home-compact .stack-featured-icon { width: 40px; height: 40px; }

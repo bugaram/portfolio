@@ -75,7 +75,7 @@ export default function ThemePicker({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="modal-backdrop fixed inset-0 z-[60] flex items-end justify-center p-3 sm:items-center"
+            className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
