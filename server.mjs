@@ -1,4 +1,5 @@
 ﻿import http from "node:http";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -26,13 +27,50 @@ const LASTFM_LINK = `https://www.last.fm/user/${LASTFM_USER}`;
 const UA = "brunno-portfolio/1.0 (+https://localhost)";
 
 const cache = new Map();
-const lyricsCache = new Map();
+const CACHE_LIMIT = 500;
 
-function cached(key, ttl, fn) {
-  const hit = cache.get(key);
+function store(key, entry) {
+  cache.set(key, entry);
+  if (cache.size <= CACHE_LIMIT) return;
   const now = Date.now();
-  if (hit && now - hit.at < ttl) return Promise.resolve(hit.value);
-  return fn().then((value) => { cache.set(key, { at: now, value }); return value; });
+  for (const [k, v] of cache) {
+    if (!v.promise && now - v.at >= v.ttl) cache.delete(k);
+    if (cache.size <= CACHE_LIMIT / 2) break;
+  }
+  while (cache.size > CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+}
+
+async function cached(key, ttl, fn) {
+  const now = Date.now();
+  const hit = cache.get(key);
+  if (hit && !hit.promise && now - hit.at < hit.ttl) {
+    if (hit.error) throw hit.error;
+    return hit.value;
+  }
+  if (hit?.promise && now - hit.at < ttl) return hit.promise;
+
+  const stale = hit && "value" in hit ? hit.value : undefined;
+  const promise = Promise.resolve().then(fn).then(
+    (value) => {
+      store(key, { at: Date.now(), ttl, value });
+      return value;
+    },
+    (err) => {
+      // GitHub rate limit e upstream fora: serve o ultimo valor por mais um minuto
+      if (stale !== undefined) {
+        store(key, { at: Date.now(), ttl: Math.min(ttl, 60000), value: stale });
+        return stale;
+      }
+      store(key, { at: Date.now(), ttl: Math.min(ttl, 10000), error: err });
+      throw err;
+    },
+  );
+  store(key, { at: now, ttl, promise, stale });
+  return promise;
 }
 
 async function fetchJson(url, opts = {}, timeoutMs = 10000) {
@@ -175,8 +213,11 @@ function parseLrc(lrc) {
 
 async function getLyrics(artist, track, album, durationSec, trackId) {
   if (!artist?.trim() || !track?.trim()) return null;
-  const key = `${artist}|${track}`.toLowerCase();
-  if (lyricsCache.has(key)) return lyricsCache.get(key);
+  const key = `${artist}|${track}|${album ?? ""}|${trackId ?? ""}`.toLowerCase();
+  return cached(`lyrics:${key}`, 86400000, () => fetchLyrics(artist, track, album, durationSec, trackId)).catch(() => null);
+}
+
+async function fetchLyrics(artist, track, album, durationSec, trackId) {
   let result = null;
   // Musixmatch quando houver key/track id; Lanyard WS nÃ£o provÃª letra; fallback LRCLib sem key
   if (MUSIXMATCH_API_KEY && trackId) {
@@ -206,7 +247,6 @@ async function getLyrics(artist, track, album, durationSec, trackId) {
       result = { synced: Boolean(synced) && lines.some((l) => l.time !== null), provider: "LRCLib", lines };
     } catch { result = null; }
   }
-  if (result) lyricsCache.set(key, result);
   return result;
 }
 
@@ -368,57 +408,81 @@ async function getState() {
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".ico": "image/x-icon" };
 
-function json(res, code, body) {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
-  res.end(JSON.stringify(body));
+function cacheHeader(maxAge, swr) {
+  if (!maxAge) return "no-store";
+  return `public, max-age=${maxAge}${swr ? `, stale-while-revalidate=${swr}` : ""}`;
+}
+
+function json(req, res, code, body, maxAge = 0, swr = 0) {
+  const payload = JSON.stringify(body);
+  const tag = `"${createHash("sha256").update(payload).digest("base64url").slice(0, 24)}"`;
+  const control = cacheHeader(maxAge, swr);
+  if (req?.headers?.["if-none-match"] === tag) {
+    res.writeHead(304, { ETag: tag, "Cache-Control": control });
+    return res.end();
+  }
+  res.writeHead(code, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,OPTIONS",
+    "Access-Control-Allow-Headers": "*",
+    "Cache-Control": control,
+    ETag: tag,
+  });
+  res.end(payload);
 }
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
     if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,OPTIONS", "Access-Control-Allow-Headers": "*" }); res.end(); return; }
-    if (url.pathname === "/api/health") return json(res, 200, { ok: true, service: "portfolio-lite-api" });
-    if (url.pathname === "/api/state") return json(res, 200, await cached("state", 3000, getState));
-    if (url.pathname === "/api/now-playing") { const s = await getState(); return json(res, 200, { nowPlaying: s.nowPlaying, lyrics: s.lyrics }); }
-    if (url.pathname === "/api/discord") return json(res, 200, await getDiscord());
-    if (url.pathname === "/api/lastfm") { const [profile, top] = await Promise.all([cached("lastfm-profile", 30000, getLastfmProfile).catch(() => null), cached("lastfm-top", 300000, getLastfmTop).catch(() => ({ topTracks: [], topArtists: [], topAlbums: [] }))]); return json(res, 200, { profile, ...top }); }
+    if (url.pathname === "/api/health") return json(req, res, 200, { ok: true, service: "portfolio-lite-api" });
+    if (url.pathname === "/api/state") return json(req, res, 200, await cached("state", 3000, getState));
+    if (url.pathname === "/api/now-playing") { const s = await getState(); return json(req, res, 200, { nowPlaying: s.nowPlaying, lyrics: s.lyrics }); }
+    if (url.pathname === "/api/discord") return json(req, res, 200, await getDiscord(), 5, 15);
+    if (url.pathname === "/api/lastfm") { const [profile, top] = await Promise.all([cached("lastfm-profile", 30000, getLastfmProfile).catch(() => null), cached("lastfm-top", 300000, getLastfmTop).catch(() => ({ topTracks: [], topArtists: [], topAlbums: [] }))]); return json(req, res, 200, { profile, ...top }, 300, 900); }
     if (url.pathname === "/api/lyrics") {
       const lyr = await getLyrics(url.searchParams.get("artist") ?? "", url.searchParams.get("track") ?? "", url.searchParams.get("album") ?? undefined, Number(url.searchParams.get("duration") ?? 0) || undefined, url.searchParams.get("trackId") ?? undefined);
-      return json(res, 200, lyr ?? { synced: false, provider: null, lines: [] });
+      return json(req, res, 200, lyr ?? { synced: false, provider: null, lines: [] }, 86400, 604800);
     }
 
     // GitHub via backend: cache + token server-side, sem rate limit no browser
     if (url.pathname === "/api/github/profile") {
       const data = await cached(`gh-profile:${GITHUB_USER}`, 300000, getGithubProfile).catch(() => ({ login: GITHUB_USER, name: GITHUB_USER, avatarUrl: `https://github.com/${GITHUB_USER}.png?size=240`, htmlUrl: `https://github.com/${GITHUB_USER}` }));
-      return json(res, 200, data);
+      return json(req, res, 200, data, 300, 900);
     }
-    if (url.pathname === "/api/github/pinned") { return json(res, 200, await cached(`gh-pinned:${GITHUB_USER}`, 300000, getGithubPinned).catch(() => [])); }
+    if (url.pathname === "/api/github/pinned") { return json(req, res, 200, await cached(`gh-pinned:${GITHUB_USER}`, 300000, getGithubPinned).catch(() => []), 300, 900); }
     if (url.pathname === "/api/github/repos") {
       const repos = await cached(`gh-repos:${GITHUB_USER}`, 300000, async () => {
         if (!GITHUB_USER) return [];
         const list = await githubJson(`/users/${GITHUB_USER}/repos?per_page=100&sort=pushed&type=owner`);
         return (Array.isArray(list) ? list : []).filter((r) => !r.fork && !r.archived && !r.private).slice(0, 24).map((r) => ({ name: r.name, fullName: r.full_name, owner: r.owner?.login ?? GITHUB_USER, description: r.description ?? "", url: r.html_url, stars: r.stargazers_count ?? 0, language: r.language ?? null, updatedAt: r.pushed_at ?? r.updated_at ?? null, fork: r.fork }));
       });
-      return json(res, 200, repos);
+      return json(req, res, 200, repos, 300, 900);
     }
     if (url.pathname.startsWith("/api/github/repo/")) {
       const rest = decodeURIComponent(url.pathname.slice("/api/github/repo/".length));
       const [owner, repo] = rest.split("/");
-      if (!owner || !repo) return json(res, 400, { error: "owner/repo required" });
+      if (!owner || !repo) return json(req, res, 400, { error: "owner/repo required" });
       const data = await cached(`gh-repo:${owner}/${repo}`, 300000, () => githubRepo(owner, repo));
-      return json(res, 200, data);
+      return json(req, res, 200, data, 300, 900);
     }
 
     // estÃ¡tico
     if (existsSync(DIST)) {
-      let file = path.join(DIST, url.pathname === "/" ? "index.html" : url.pathname);
+      const requested = path.resolve(DIST, `.${url.pathname === "/" ? "/index.html" : url.pathname}`);
+      let file = requested.startsWith(DIST + path.sep) && existsSync(requested) ? requested : path.join(DIST, "index.html");
       if (!existsSync(file)) file = path.join(DIST, "index.html");
       const data = await readFile(file);
-      res.writeHead(200, { "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream" });
+      const hashed = /\.[A-Za-z0-9_-]{8,}\.(js|css|webp|png|svg|woff2?)$/.test(file);
+      res.writeHead(200, {
+        "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream",
+        "Cache-Control": hashed ? "public, max-age=31536000, immutable" : "no-cache",
+      });
       res.end(data); return;
     }
-    json(res, 404, { error: "not found" });
-  } catch (err) { json(res, 500, { error: String(err?.message ?? err) }); }
+    json(req, res, 404, { error: "not found" });
+  } catch (err) { json(req, res, 500, { error: String(err?.message ?? err) }); }
 });
 
 server.listen(PORT, () => console.log(`brunno-lite-api on http://localhost:${PORT}`));
