@@ -143,6 +143,26 @@ async function getLastfmProfile() {
 }
 
 async function getArtistImage(name) { try { const json = await fetchJson(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=1`); const a = json?.data?.[0]; return a?.picture_medium ?? a?.picture_big ?? null; } catch { return null; } }
+async function getTrackImage(artist, track) {
+  if (!artist?.trim() || !track?.trim()) return null;
+  const cover = (json) => {
+    const hit = json?.data?.[0];
+    return hit?.album?.cover_medium ?? hit?.album?.cover_big ?? hit?.album?.cover ?? null;
+  };
+  const quoted = `artist:"${artist}" track:"${track}"`;
+  try {
+    const strict = await fetchJson(`https://api.deezer.com/search?q=${encodeURIComponent(quoted)}&limit=1`).then(cover).catch(() => null);
+    if (strict) return strict;
+    const loose = await fetchJson(`https://api.deezer.com/search?q=${encodeURIComponent(`${artist} ${track}`)}&limit=5`).then((json) => {
+      const hits = Array.isArray(json?.data) ? json.data : [];
+      const match = hits.find((h) => String(h?.artist?.name ?? "").toLowerCase() === artist.toLowerCase())
+        ?? hits.find((h) => String(h?.title ?? "").toLowerCase().includes(track.toLowerCase()))
+        ?? hits[0];
+      return match?.album?.cover_medium ?? match?.album?.cover_big ?? match?.album?.cover ?? null;
+    }).catch(() => null);
+    return loose;
+  } catch { return null; }
+}
 async function getLastfmTop() {
   const [tracks, artists, albums] = await Promise.all([
     lastfm("user.gettoptracks", { period: "overall", limit: 8 }).catch(() => null),
@@ -154,7 +174,9 @@ async function getLastfmTop() {
   }));
   const topTracks = map(tracks?.toptracks?.track, "track"); const topArtists = map(artists?.topartists?.artist, "artist"); const topAlbums = map(albums?.topalbums?.album, "album");
   const artistsWithImages = await Promise.all(topArtists.map(async (a) => ({ ...a, imageUrl: a.imageUrl ?? (await getArtistImage(a.name)), artist: a.artist || a.name })));
-  return { topTracks, topArtists: artistsWithImages, topAlbums };
+  // Last.fm nao devolve capa em user.gettoptracks; Deezer preenche a partir de artista+faixa.
+  const tracksWithImages = await Promise.all(topTracks.map(async (t) => ({ ...t, imageUrl: t.imageUrl ?? (await getTrackImage(t.artist, t.name)) })));
+  return { topTracks: tracksWithImages, topArtists: artistsWithImages, topAlbums };
 }
 
 let spotifyToken = null;
