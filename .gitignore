@@ -10,3 +10,5 @@ dist/
 .idea/
 coverage/
 .vercel/
+logs/
+eco
