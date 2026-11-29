@@ -7,7 +7,7 @@ export const profile = {
   github: githubUser,
   discordId: import.meta.env.DISCORD_USER_ID ?? "",
   birthDate: "2009-09-14",
-  avatar: githubUser ? `https://github.com/${githubUser}.png?size=240` : "/avatar.webp",
+  avatar: githubUser ? `https://github.com/${githubUser}.png?size=240` : "",
 } as const;
 
 export const GITHUB_URL = `https://github.com/${profile.github}`;
