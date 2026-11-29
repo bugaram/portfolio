@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   siDart, siTypescript, siJavascript, siCplusplus, siKotlin, siGo, siLua,
   siPython, siRust, siFlutter, siNextdotjs, siReact, siSvelte, siAngular,
@@ -77,34 +77,30 @@ function ArcNode({
   const y = (curveY(t) / 210) * 100;
 
   return (
-    <button
+    <motion.button
       type="button"
       role="option"
       aria-selected={selected}
       aria-label={item.name}
       onClick={onSelect}
+      layout
+      initial={{ opacity: 0, scale: 0.7 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.7 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       style={{ left: `${x}%`, top: `${y}%` }}
       className={`stack-node${selected ? " is-selected" : ""}${tipAlign(index, total)}`}
     >
       <StackIcon item={item} />
       <span className="stack-node-tip" role="tooltip">{item.detail}</span>
-    </button>
+    </motion.button>
   );
 }
 
 export default function LanguageCinema() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [focusKey, setFocusKey] = useState(0);
-  const [compact, setCompact] = useState(false);
   const selected = STACKS[selectedIndex] ?? STACKS[0];
-
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 767px)");
-    const update = () => setCompact(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     const delay = focusKey === 0 ? ROTATE_MS : FOCUS_HOLD_MS;
@@ -119,14 +115,12 @@ export default function LanguageCinema() {
     setFocusKey((key) => key + 1);
   }
 
-  const windowSize = 7;
+  const windowSize = 3;
   const half = Math.floor(windowSize / 2);
-  const visible = compact
-    ? Array.from({ length: windowSize }, (_, slot) => {
-        const index = (selectedIndex + slot - half + STACKS.length) % STACKS.length;
-        return { item: STACKS[index], index: slot, total: windowSize, selected: slot === half, onSelect: () => focus(index) };
-      })
-    : STACKS.map((item, index) => ({ item, index, total: STACKS.length, selected: index === selectedIndex, onSelect: () => focus(index) }));
+  const visible = Array.from({ length: windowSize }, (_, slot) => {
+    const index = (selectedIndex + slot - half + STACKS.length) % STACKS.length;
+    return { item: STACKS[index], index: slot, total: windowSize, selected: slot === half, onSelect: () => focus(index) };
+  });
 
   return (
     <div className="stack-cinema">
@@ -146,12 +140,14 @@ export default function LanguageCinema() {
 
       <div className="stack-arc-scroll">
         <div className="stack-arc" role="listbox" aria-label="Ferramentas do dia a dia">
-          <svg className="stack-arc-line" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 20 26 Q 500 326 980 26" />
+          <svg className="stack-arc-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 9 25 Q 50 100 91 25" />
           </svg>
-          {visible.map((node) => (
-            <ArcNode key={node.item.name} {...node} />
-          ))}
+          <AnimatePresence initial={false}>
+            {visible.map((node) => (
+              <ArcNode key={node.item.name} {...node} />
+            ))}
+          </AnimatePresence>
         </div>
       </div>
     </div>

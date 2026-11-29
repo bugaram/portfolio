@@ -21,10 +21,10 @@ function Identity({ identity }: { identity: GithubProfile }) {
       <img
         src={identity.avatarUrl}
         alt={`Avatar GitHub de @${identity.login}`}
-        className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-1 ring-line"
+        className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-1 ring-line"
       />
       <div className="min-w-0">
-        <p className="truncate font-display text-xl font-medium">{identity.name}</p>
+        <p className="truncate font-display text-2xl font-medium">{identity.name}</p>
         <a href={identity.htmlUrl} className="inline-flex items-center gap-1 text-xs text-muted hover:text-accent-strong">
           <GitBranch size={12} /> {identity.htmlUrl.replace(/^https?:\/\//, "")}
         </a>
@@ -68,8 +68,7 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
           <Reveal delay={0.1}>
             <p className="whitespace-pre-line text-sm leading-relaxed text-muted"><SmartText text={bio(lang, age)} lang={lang} /></p>
           </Reveal>
-          <Reveal delay={0.15}><LanguageCinema /></Reveal>
-          <Reveal delay={0.2}><div className="flex justify-center"><SocialIcons socials={socials} /></div></Reveal>
+          <Reveal delay={0.15} className="w-full max-w-[220px]"><LanguageCinema /></Reveal>
           <p className="sr-only" id="contato" />
         </div>
       </div>
