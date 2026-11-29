@@ -95,16 +95,34 @@ export function isDark() {
   try { return localStorage.getItem(DARK_KEY) === "1"; } catch { return false; }
 }
 
+function darkTheme(accent: string, accentStrong: string, glow: string): Theme["tokens"] {
+  return {
+    bg: "#131316",
+    surface: "#1c1c20",
+    surface2: "#25252b",
+    ink: "#f3f1ef",
+    muted: "#a5a2a0",
+    subtle: "#7d7a78",
+    line: "#313135",
+    accent,
+    accentStrong,
+    accentInk: "#0d0d10",
+    glow,
+    background:
+      "radial-gradient(60rem 40rem at 8% -6%, color-mix(in srgb, var(--color-glow) 48%, transparent), transparent 62%), radial-gradient(48rem 34rem at 100% 8%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 58%)",
+  };
+}
+
 const DARK_THEMES: Record<ThemeId, Theme["tokens"]> = {
-  petal: { bg: "#241a17", surface: "#30231f", surface2: "#3b2b26", ink: "#f8ebe4", muted: "#d9b9aa", subtle: "#b69a8c", line: "#503a33", accent: "#f0a998", accentStrong: "#ffbca9", accentInk: "#2b1510", glow: "#6d3d31", background: tint(58, 24) },
-  mint: { bg: "#12231b", surface: "#1b3026", surface2: "#244132", ink: "#e8f6ed", muted: "#a9c9b6", subtle: "#87a894", line: "#315443", accent: "#8fd3aa", accentStrong: "#a6e8c2", accentInk: "#10281b", glow: "#2c6849", background: tint(62, 26) },
-  lavender: { bg: "#1e1a29", surface: "#292238", surface2: "#352b48", ink: "#f1ebfa", muted: "#c2b5dc", subtle: "#9c8cbb", line: "#453a5e", accent: "#bda5e8", accentStrong: "#d1bbf5", accentInk: "#1c1430", glow: "#4d3978", background: tint(60, 24) },
-  sky: { bg: "#13202a", surface: "#1b2c3a", surface2: "#24394b", ink: "#e9f3fa", muted: "#a9c3d7", subtle: "#83a1b9", line: "#2e4a60", accent: "#8cc8ef", accentStrong: "#a9d9fa", accentInk: "#0c2233", glow: "#2f5d80", background: tint(64, 22) },
-  lemon: { bg: "#252212", surface: "#322e1b", surface2: "#413c24", ink: "#faf5d9", muted: "#d6ca9c", subtle: "#aea27a", line: "#554c2d", accent: "#e9d481", accentStrong: "#f6e49c", accentInk: "#292207", glow: "#6d5b22", background: tint(62, 24) },
-  rose: { bg: "#281a20", surface: "#35242e", surface2: "#452b39", ink: "#fae9f0", muted: "#d9b3c3", subtle: "#b18d9d", line: "#5b3f4c", accent: "#efa9c6", accentStrong: "#ffc2da", accentInk: "#2d1320", glow: "#74405a", background: tint(62, 24) },
-  slate: { bg: "#191f26", surface: "#232b35", surface2: "#2e3945", ink: "#e9eef5", muted: "#aeb9c7", subtle: "#8895a5", line: "#3a4655", accent: "#a9bfd8", accentStrong: "#c2d4e9", accentInk: "#162230", glow: "#3d536d", background: tint(66, 20) },
-  cloud: { bg: "#1e1f22", surface: "#28292d", surface2: "#33353a", ink: "#f2f2f3", muted: "#b8b9bd", subtle: "#94959a", line: "#3e4045", accent: "#cfd0d4", accentStrong: "#e4e5e8", accentInk: "#1a1b1e", glow: "#4a4c52", background: tint(70, 18) },
-  paper: { bg: "#1b1b1d", surface: "#242427", surface2: "#2f2f33", ink: "#f4f4f5", muted: "#b4b4b7", subtle: "#909094", line: "#3a3a3e", accent: "#b9b9c0", accentStrong: "#e3e3e6", accentInk: "#151516", glow: "#414147", background: tint(72, 16) },
+  petal: darkTheme("#dd9c8e", "#f4b6a8", "#3f2a27"),
+  mint: darkTheme("#83bd9d", "#a3d9bb", "#22372c"),
+  lavender: darkTheme("#ab93d2", "#c7b2e8", "#2f2540"),
+  sky: darkTheme("#7fb2d8", "#a3cdeb", "#223545"),
+  lemon: darkTheme("#d0bb6a", "#e9d68d", "#37311e"),
+  rose: darkTheme("#d99bb5", "#f2b7cf", "#3b2630"),
+  slate: darkTheme("#9fb0c4", "#bdcddd", "#2a313a"),
+  cloud: darkTheme("#bdc0c6", "#d7d9dd", "#303136"),
+  paper: darkTheme("#adadb4", "#d4d4da", "#2c2c31"),
 };
 
 export function darkTokensFor(id: ThemeId): Theme["tokens"] {
