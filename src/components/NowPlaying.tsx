@@ -143,7 +143,6 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={cardTransition}
-            whileHover={reduce ? undefined : { y: -2 }}
             aria-label={`${s.listeningSpotify} · ${np.track}`}
           >
             <div className="flex items-start gap-4 sm:gap-5">
@@ -184,7 +183,7 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                 </button>
               </div>
 
-              <div className="relative min-w-0 flex-1 pt-1">
+              <div className="relative min-w-0 flex-1 pt-1 text-left">
                 <div className="flex items-center gap-[7px] text-[11px] font-extrabold uppercase leading-[14px] tracking-[0.08em] text-muted">
                   {isSpotify ? <SpotifyMark size={14} className="shrink-0" /> : <Radio size={14} weight="duotone" className="shrink-0" />}
                   <Info tip={`${s.listeningOn} ${source || s.lastfm}`}>

@@ -219,7 +219,12 @@ p { text-wrap: pretty; }
 
 .presence-card { border: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 26px; }
 .presence-art { box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--color-ink) 70%, transparent); transition: transform 0.22s ease, box-shadow 0.22s ease; }
-.presence-art:hover { transform: translateY(-2px); box-shadow: 0 24px 44px -20px color-mix(in srgb, var(--color-ink) 78%, transparent); }
+.presence-art:hover {
+  transform: rotate(-4deg) scale(1.06);
+  box-shadow: 0 26px 46px -18px color-mix(in srgb, var(--color-accent-strong) 70%, transparent);
+}
+.presence-art img { transition: transform 0.35s ease; }
+.presence-art:hover img { transform: scale(1.12); }
 .presence-art-fallback { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 75%, var(--color-surface)), color-mix(in srgb, var(--color-accent-strong) 55%, var(--color-surface))); }
 .presence-badge { outline: 2px solid var(--color-surface); }
 .discord-badge { outline: 2px solid var(--color-surface); }
