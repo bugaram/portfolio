@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Lang } from "../i18n";
 import { ageOn, profile } from "../data/profile";
+import { Hint } from "./ui/tooltip";
 
 const TOKEN_RE = /https?:\/\/[^\s<>"')]+|\b14 de setembro\b|\bSeptember 14\b|\b4 anos\b|\b4 years\b|\b(?:19|20)\d{2}\b/gi;
 
@@ -38,9 +39,9 @@ function codingLabel(lang: Lang): string {
 
 function hint(tip: string, key: string, children: ReactNode): ReactNode {
   return (
-    <span key={key} className="info-hint" tabIndex={0} data-tip={tip} aria-label={tip}>
-      {children}
-    </span>
+    <Hint key={key} tip={tip}>
+      <span tabIndex={0} aria-label={tip} className="year-hint">{children}</span>
+    </Hint>
   );
 }
 
@@ -77,9 +78,9 @@ export default function SmartText({ text, lang }: { text: string; lang: Lang }) 
       const year = Number(raw);
       const label = ageLabel(year, lang);
       nodes.push(
-        <span key={key} className="year-hint" tabIndex={0} data-tip={label} aria-label={`${year} · ${label}`}>
-          {year}
-        </span>,
+        <Hint key={key} tip={`${year} · ${label}`}>
+          <span tabIndex={0} aria-label={`${year} · ${label}`} className="year-hint">{year}</span>
+        </Hint>,
       );
     }
     cursor = match.index + raw.length;

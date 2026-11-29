@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { CaretDown, CaretRight, Folder, FolderOpen, FileText } from "@phosphor-icons/react";
+import { Hint } from "./ui/tooltip";
 
 export interface TreeItem {
   path: string;
@@ -103,14 +104,15 @@ export default function ProjectFiles({ tree }: { tree: TreeItem[] }) {
 
           return (
             <li key={node.path} className="min-w-0">
-              <div
-                className="flex min-w-0 items-center gap-1 py-1 text-xs text-muted"
-                style={{ paddingLeft: indent + 12 }}
-                title={node.path}
-              >
-                <FileText size={11} className="shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{node.name}</span>
-              </div>
+              <Hint tip={node.path} className="w-full" contentClassName="max-w-[280px] break-all">
+                <div
+                  className="flex w-full min-w-0 items-center gap-1 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                  style={{ paddingLeft: indent + 12 }}
+                >
+                  <FileText size={11} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{node.name}</span>
+                </div>
+              </Hint>
             </li>
           );
         })}

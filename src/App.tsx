@@ -98,14 +98,16 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
           <button
             onClick={() => setView("home")}
             aria-current={view === "home" ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "home" ? "bg-accent text-accent-ink" : "bg-surface text-muted hover:text-ink"}`}
+            data-active={view === "home"}
+            className="nav-seg rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
           >
             home
           </button>
           <button
             onClick={() => setView("projects")}
             aria-current={view === "projects" ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "projects" ? "bg-accent text-accent-ink" : "bg-surface text-muted hover:text-ink"}`}
+            data-active={view === "projects"}
+            className="nav-seg rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
           >
             {s.navProjetos}
           </button>
@@ -121,7 +123,8 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setLang(l)}
-                      className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "bg-surface text-muted"}`}
+                      data-active={lang === l}
+                      className="nav-seg hint-chip rounded-md px-2 py-1 text-xs"
                     >
                       {l.toUpperCase()}
                     </button>

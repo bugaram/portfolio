@@ -84,7 +84,6 @@ export default function ThemePicker({
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className="focus-ring theme-trigger inline-grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-accent-strong hover:text-accent-strong"
-        title={label}
       >
         <Palette size={16} weight="duotone" />
       </button>

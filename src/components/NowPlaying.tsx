@@ -8,6 +8,7 @@ import { STRINGS } from "../i18n";
 import { profile } from "../data/profile";
 import { type LyricLine } from "./CinematicLyrics";
 import LastFmModal, { type LastFm } from "./LastFmModal";
+import { Hint } from "./ui/tooltip";
 
 interface Lyrics { synced: boolean; provider: string | null; lines: LyricLine[] }
 interface Track { track: string; artist: string; album: string; artUrl: string | null; progressMs: number; durationMs: number; isPlaying: boolean; source: string; trackId: string | null; url: string | null }
@@ -64,9 +65,9 @@ function DiscordMark({ size = 16, className = "" }: { size?: number; className?:
 
 function Info({ tip, children, className = "" }: { tip: string; children: ReactNode; className?: string }) {
   return (
-    <span className={`info-hint ${className}`} data-tip={tip} tabIndex={0} aria-label={tip}>
-      {children}
-    </span>
+    <Hint tip={tip} className={className} contentClassName="max-w-[240px] whitespace-normal">
+      <span tabIndex={0} aria-label={tip} className="min-w-0">{children}</span>
+    </Hint>
   );
 }
 
@@ -191,14 +192,15 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                   </Info>
                 </div>
 
-                <button
-                  type="button"
-                  data-tip={`${np.track} · ${np.artist}`}
-                  onClick={() => openDetails("profile")}
-                  className="presence-title info-hint mt-2 block max-w-full truncate text-left font-display text-[20px] font-extrabold leading-[26px] text-ink transition-colors hover:text-accent-strong sm:text-[22px] sm:leading-[28px]"
-                >
-                  {np.track}
-                </button>
+                <Hint tip={`${np.track} · ${np.artist}`} className="mt-2 block w-full">
+                  <button
+                    type="button"
+                    onClick={() => openDetails("profile")}
+                    className="presence-title block max-w-full truncate text-left font-display text-[20px] font-extrabold leading-[26px] text-ink sm:text-[22px] sm:leading-[28px]"
+                  >
+                    {np.track}
+                  </button>
+                </Hint>
 
                 <p className="presence-meta mt-1 text-[14px] font-bold leading-[18px] text-muted">
                   <Info tip={`${s.by} ${np.artist}`}>
@@ -212,9 +214,9 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                 </p>
 
                 <div className="mt-4">
-                  <Info tip={`${Math.round(progress * 100)}% · ${fmt(posMs)} / ${duration ? fmt(duration) : "--:--"}`}>
+                  <Hint tip={`${Math.round(progress * 100)}% · ${fmt(posMs)} / ${duration ? fmt(duration) : "--:--"}`} className="w-full">
                     <div
-                      className="presence-progress"
+                      className="presence-progress w-full"
                       role="progressbar"
                       aria-label={s.nowPlaying}
                       aria-valuemin={0}
@@ -223,7 +225,7 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                     >
                       <span style={{ width: `${progress * 100}%` }} />
                     </div>
-                  </Info>
+                  </Hint>
                   <span className="mt-0.5 flex justify-between text-[11px] font-bold leading-[14px] text-muted tabular-nums">
                     <span>{fmt(posMs)}</span>
                     <span>{duration ? fmt(duration) : "--:--"}</span>
@@ -261,13 +263,14 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                   <DiscordMark size={14} className="shrink-0" />
                   <span>Discord</span>
                 </div>
-                <span
-                  className="presence-title info-hint mt-2 block max-w-full truncate font-display text-[20px] font-extrabold leading-[26px] text-ink sm:text-[22px] sm:leading-[28px]"
-                  data-tip={discordHandle}
-                  tabIndex={0}
-                >
-                  {discordName}
-                </span>
+                <Hint tip={discordHandle} className="mt-2 block w-full">
+                  <span
+                    tabIndex={0}
+                    className="presence-title block max-w-full truncate font-display text-[20px] font-extrabold leading-[26px] text-ink sm:text-[22px] sm:leading-[28px]"
+                  >
+                    {discordName}
+                  </span>
+                </Hint>
                 <p className="presence-meta mt-1 text-[14px] font-bold leading-[18px] text-muted">{discord.status}</p>
               </div>
             </div>

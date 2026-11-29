@@ -68,7 +68,7 @@ export function List({ apiBase, compact = false, onNavigate }: { apiBase: string
       {state === "loading" ? <p className="mt-8 text-muted">carregando…</p> : null}
       {state === "error" ? <a className="mt-8 inline-block text-accent-strong" href="https://github.com/">fallback GitHub</a> : null}
       {state === "none" ? (
-        <a href="https://github.com/" className="card mt-10 block p-8 text-center transition-colors hover:border-accent"><p className="font-display text-lg">Ver no GitHub</p></a>
+        <a href="https://github.com/" className="card mt-10 block p-8 text-center"><p className="font-display text-lg">Ver no GitHub</p></a>
       ) : null}
       {projects.length > 0 ? (
         <ul className={`${compact ? "mt-0" : "mt-8"} grid gap-4 md:grid-cols-2`}>
@@ -82,9 +82,9 @@ export function List({ apiBase, compact = false, onNavigate }: { apiBase: string
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: i * 0.04 }}
               >
-                <a href={`/projetos/${full}`} onClick={(e) => followLink(e, onNavigate ?? (() => {}))} className={`card group block h-full ${compact ? "p-4" : "p-6"} text-left transition-colors hover:border-accent focus-ring`}>
+                <a href={`/projetos/${full}`} onClick={(e) => followLink(e, onNavigate ?? (() => {}))} className={`card block h-full ${compact ? "p-4" : "p-6"} text-left focus-ring`}>
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-lg font-medium group-hover:text-accent">{p.name}</h2>
+                    <h2 className="font-display text-lg font-medium">{p.name}</h2>
                     {p.stars > 0 && <span className="text-xs text-muted">★ {p.stars}</span>}
                   </div>
                   {p.description && <p className="mt-2 text-sm text-muted">{p.description}</p>}
