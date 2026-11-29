@@ -53,18 +53,7 @@ p { text-wrap: pretty; }
 }
 .skip-link:focus { top: 0.75rem; }
 
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-line) 82%, var(--color-muted)) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 82%, var(--color-muted)) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 25%, transparent 75%);
-}
-
-.hero-glow::before {
-  content: ""; position: absolute; inset: -12% -6%; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle at 55% 45%, color-mix(in srgb, var(--color-glow) 70%, transparent), transparent 62%);
-}
+.bg-grid { display: none; }
 .hero-copy { position: relative; z-index: 10; contain: layout paint; }
 .hero-scene { position: relative; z-index: 0; isolation: isolate; }
 .hero-scene canvas { display: block; }
@@ -98,22 +87,19 @@ p { text-wrap: pretty; }
 }
 .chip:hover { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
 
-/* hint com swipe — nome ao passar o mouse */
-.hint-wrap { position: relative; display: inline-flex; }
-.hint-wrap::after {
-  content: attr(data-tip);
-  position: absolute; left: 50%; bottom: calc(100% + 10px);
-  transform: translate(-50%, 7px);
-  z-index: 70; pointer-events: none;
-  border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-line) 70%, var(--color-muted));
-  background: var(--color-surface); color: var(--color-ink);
-  padding: 0.35rem 0.6rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
-  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--color-ink) 55%, transparent);
-  opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
+/* tooltip shadcn */
+.tooltip-content {
+  animation: tooltip-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hint-wrap:hover::after { opacity: 1; transform: translate(-50%, 0); }
-.hint-wrap:focus-within:not(:hover)::after { opacity: 0; transform: translate(-50%, 7px); }
-.hint-wrap:has([aria-expanded="true"])::after { opacity: 0; }
+.tooltip-content[data-state="closed"] { animation: tooltip-out 0.12s ease-in; }
+@keyframes tooltip-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes tooltip-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
 .hint-chip { position: relative; overflow: hidden; }
 .hint-chip::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { useReducedMotion } from "../motionPrefs";
-import { X, MusicNotes, Radio, ArrowSquareOut, Star, Package, GitBranch, Download, Clock, User, ListBullets } from "@phosphor-icons/react";
+import { X, MusicNotes, Radio, ArrowSquareOut, Star, Package, GitBranch, Clock, User, ListBullets } from "@phosphor-icons/react";
 import CinematicLyrics, { type LyricLine } from "./CinematicLyrics";
 
 export interface LastFmProfile { username: string; name: string; displayName: string; realName: string; imageUrl: string | null; profileUrl: string; country: string; totalScrobbles: number; artistCount: number; trackCount: number; albumCount: number; registeredUnix: number | null }
@@ -126,7 +126,6 @@ export default function LastFmModal({
                 <div className="flex flex-wrap gap-2">
                   <a className="chip" href={p?.profileUrl ?? profileUrl} target="_blank" rel="noreferrer"><GitBranch size={13} /> Last.fm</a>
                   {np?.url && <a className="chip" href={np.url} target="_blank" rel="noreferrer"><ArrowSquareOut size={13} /> faixa</a>}
-                  <span className="chip"><Download size={13} />{np?.source ?? "—"}</span>
                 </div>
               </div>
             )}

@@ -256,7 +256,7 @@ export default function NowPlaying({ lang, apiBase, variant = "section" }: { lan
                 </span>
               </span>
 
-              <div className="relative min-w-0 flex-1 pt-1">
+              <div className="relative min-w-0 flex-1 pt-1 text-left">
                 <div className="flex items-center gap-[7px] text-[11px] font-extrabold uppercase leading-[14px] tracking-[0.08em] text-muted">
                   <DiscordMark size={14} className="shrink-0" />
                   <span>Discord</span>

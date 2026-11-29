@@ -12,6 +12,7 @@ import ThemePicker from "./components/ThemePicker";
 import { List } from "./components/ProjectsPage";
 import SocialIcons from "./components/SocialIcons";
 import SmartText from "./components/SmartText";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/ui/tooltip";
 
 const apiBase = import.meta.env.VITE_API_URL ?? "";
 
@@ -38,7 +39,6 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
   const age = ageOn(profile.birthDate);
   return (
     <div className="home-compact relative isolate min-w-0 px-5 py-6">
-      <div className="bg-grid pointer-events-none absolute inset-0 -z-10" />
       <div className="hero-glow relative mx-auto grid w-full max-w-6xl items-center justify-items-center gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="flex min-w-0 flex-col items-center space-y-4 text-center">
           <Reveal><Identity identity={identity} /></Reveal>
@@ -107,23 +107,33 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
         <div className="social-u order-3 flex w-full justify-center sm:order-2 sm:w-auto">
           <SocialIcons socials={socials} />
         </div>
-        <div className="order-2 flex items-center gap-2 sm:order-3">
-          <div className="flex items-center gap-1 rounded-lg border border-line p-1">
-            {([["pt", "Português"], ["en", "English"]] as const).map(([l, name]) => (
-              <span key={l} className="hint-wrap" data-tip={name}>
-                <button
-                  onClick={() => setLang(l)}
-                  className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "text-muted"}`}
-                >
-                  {l.toUpperCase()}
-                </button>
-              </span>
-            ))}
+        <TooltipProvider delayDuration={120} skipDelayDuration={200}>
+          <div className="order-2 flex items-center gap-2 sm:order-3">
+            <div className="flex items-center gap-1 rounded-lg border border-line p-1">
+              {([["pt", "Português"], ["en", "English"]] as const).map(([l, name]) => (
+                <Tooltip key={l}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => setLang(l)}
+                      className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "text-muted"}`}
+                    >
+                      {l.toUpperCase()}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{name}</TooltipContent>
+                </Tooltip>
+              ))}
+            </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex">
+                  <ThemePicker value={theme} onChange={setTheme} label={s.theme} lang={lang} />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top">{s.theme}</TooltipContent>
+            </Tooltip>
           </div>
-          <span className="hint-wrap" data-tip={s.theme}>
-            <ThemePicker value={theme} onChange={setTheme} label={s.theme} lang={lang} />
-          </span>
-        </div>
+        </TooltipProvider>
       </div>
     </nav>
   );
