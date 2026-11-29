@@ -123,7 +123,23 @@ const DARK_THEMES: Record<ThemeId, Theme["tokens"]> = {
   lemon: darkTheme("#d0bb6a", "#e9d68d", "#37311e"),
   rose: darkTheme("#d99bb5", "#f2b7cf", "#3b2630"),
   slate: darkTheme("#9fb0c4", "#bdcddd", "#2a313a"),
-  cloud: darkTheme("#bdc0c6", "#d7d9dd", "#303136"),
+  // Cloud escuro segue a paleta mono do readkit (canvas/surface/text/muted/accent).
+  cloud: {
+    bg: "#0A0A0A",
+    surface: "#141414",
+    surface2: "#1F1F1F",
+    card: "color-mix(in srgb, #F5F5F5 6%, #141414)",
+    ink: "#F5F5F5",
+    muted: "#8A8A8A",
+    subtle: "#737373",
+    line: "#2A2A2A",
+    accent: "#EDEDED",
+    accentStrong: "#FFFFFF",
+    accentInk: "#0A0A0A",
+    glow: "#1F1F1F",
+    background:
+      "radial-gradient(60rem 40rem at 8% -6%, color-mix(in srgb, var(--color-glow) 48%, transparent), transparent 62%), radial-gradient(48rem 34rem at 100% 8%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 58%)",
+  },
   paper: darkTheme("#adadb4", "#d4d4da", "#2c2c31"),
 };
 
