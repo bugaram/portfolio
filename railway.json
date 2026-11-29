@@ -1,10 +1,11 @@
 {
   "$schema": "https://railway.app/railway.schema.json",
   "build": {
-    "builder": "NIXPACKS"
+    "builder": "NIXPACKS",
+    "buildCommand": "NODE_OPTIONS=--max-old-space-size=1024 npm run build"
   },
   "deploy": {
-    "startCommand": "npm run api:build",
+    "startCommand": "NODE_OPTIONS=--max-old-space-size=512 node --env-file-if-exists=.env server.mjs",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 100,
     "restartPolicyType": "ON_FAILURE",

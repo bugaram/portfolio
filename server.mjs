@@ -24,7 +24,7 @@ const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID ?? "";
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET ?? "";
 const SPOTIFY_REFRESH_TOKEN = process.env.SPOTIFY_REFRESH_TOKEN ?? "";
 const LASTFM_LINK = `https://www.last.fm/user/${LASTFM_USER}`;
-const UA = "brunno-portfolio/1.0 (+https://localhost)";
+const UA = "portfolio/1.0 (+https://localhost)";
 
 const cache = new Map();
 const CACHE_LIMIT = 500;
@@ -485,7 +485,7 @@ const server = http.createServer(async (req, res) => {
   } catch (err) { json(req, res, 500, { error: String(err?.message ?? err) }); }
 });
 
-server.listen(PORT, () => console.log(`brunno-lite-api on http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`api on http://localhost:${PORT}`));
 
 
 

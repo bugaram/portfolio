@@ -14,7 +14,9 @@ import SocialIcons from "./components/SocialIcons";
 import SmartText from "./components/SmartText";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/ui/tooltip";
 
-const apiBase = import.meta.env.VITE_API_URL ?? "";
+// Em produção a API vive no mesmo processo e domínio do site.
+// Ignora VITE_API_URL configurado no Railway para não misturar HTTP/HTTPS.
+const apiBase = import.meta.env.PROD ? "" : (import.meta.env.VITE_API_URL ?? "");
 
 function Identity({ identity }: { identity: GithubProfile }) {
   return (
@@ -47,7 +49,7 @@ function Home({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <span><SmartText text={lang === "en" ? "Coding for 4 years" : "Código há 4 anos"} lang={lang} /></span>
+              <span><SmartText text={lang === "en" ? "Coding for 4 years" : "Codo há 4 anos"} lang={lang} /></span>
               <span className="text-line">•</span>
               <span><SmartText text={lang === "en" ? "Open source" : "Open source"} lang={lang} /></span>
               <span className="text-line">•</span>

@@ -80,7 +80,7 @@ export const STRINGS: Record<Lang, Strings> = {
     role: "Full Stack Developer",
     heroTitle1: "Hi, I'm",
     heroTitle2: ".",
-    heroSub: (age) => `Full Stack Developer, ${age}. I love games, movies and anime, and I listen to a lot of music while coding. Rust, Go and Linux on the bench.`,
+    heroSub: (age) => `Full Stack Developer, ${age}. I love games, movies and anime, and I listen to a lot of music while coding. Rust, Go and Ts on the bench.`,
     ctaProjects: "See projects",
     ctaTalk: "Talk",
     navSobre: "About",
