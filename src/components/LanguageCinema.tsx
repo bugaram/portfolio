@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   siDart, siTypescript, siJavascript, siCplusplus, siKotlin, siGo, siLua,
@@ -46,31 +47,61 @@ function StackIcon({ item, size = 20 }: { item: StackItem; size?: number }) {
   );
 }
 
+function SkillTip({ item }: { item: StackItem }) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: PointerEvent) {
+      const node = e.target as Node;
+      if (triggerRef.current?.contains(node) || contentRef.current?.contains(node)) return;
+      setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) { if (e.key === "Escape") setOpen(false); }
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <Tooltip open={open} onOpenChange={() => {}}>
+      <span ref={triggerRef} className="inline-flex">
+        <TooltipTrigger asChild>
+          <motion.button
+            type="button"
+            aria-label={item.name}
+            aria-expanded={open}
+            className="stack-chip"
+            onClick={() => setOpen((v) => !v)}
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
+            onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
+            whileHover={{ y: -3, scale: 1.12, rotate: -4 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 380, damping: 24 }}
+          >
+            <StackIcon item={item} />
+          </motion.button>
+        </TooltipTrigger>
+      </span>
+      <TooltipContent ref={contentRef} side="top" className="max-w-[220px] whitespace-normal text-left">
+        <span className="block font-display">{item.name}</span>
+        <span className="mt-0.5 block !font-normal text-muted">{item.detail}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export default function LanguageCinema() {
   return (
     <TooltipProvider delayDuration={120} skipDelayDuration={200}>
       <ul className="stack-row" aria-label="Ferramentas do dia a dia">
         {STACKS.map((item) => (
-          <li key={item.name}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <motion.button
-                  type="button"
-                  aria-label={item.name}
-                  className="stack-chip"
-                  whileHover={{ y: -3, scale: 1.12, rotate: -4 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 24 }}
-                >
-                  <StackIcon item={item} />
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[220px] whitespace-normal text-left">
-                <span className="block font-display">{item.name}</span>
-                <span className="mt-0.5 block !font-normal text-muted">{item.detail}</span>
-              </TooltipContent>
-            </Tooltip>
-          </li>
+          <li key={item.name}><SkillTip item={item} /></li>
         ))}
       </ul>
     </TooltipProvider>

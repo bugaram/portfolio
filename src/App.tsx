@@ -9,7 +9,7 @@ import Reveal from "./components/Reveal";
 import LanguageCinema from "./components/LanguageCinema";
 import NowPlaying from "./components/NowPlaying";
 import ThemePicker from "./components/ThemePicker";
-import { List } from "./components/ProjectsPage";
+import ProjectsPage from "./components/ProjectsPage";
 import SocialIcons from "./components/SocialIcons";
 import SmartText from "./components/SmartText";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/ui/tooltip";
@@ -17,6 +17,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./comp
 // Em produção a API vive no mesmo processo e domínio do site.
 // Ignora VITE_API_URL configurado no Railway para não misturar HTTP/HTTPS.
 const apiBase = import.meta.env.PROD ? "" : (import.meta.env.VITE_API_URL ?? "");
+
+function viewFromPath(path: string): "home" | "projects" {
+  return path.startsWith("/projetos") ? "projects" : "home";
+}
 
 function Identity({ identity }: { identity: GithubProfile }) {
   return (
@@ -94,14 +98,14 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
           <button
             onClick={() => setView("home")}
             aria-current={view === "home" ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "home" ? "bg-accent text-accent-ink" : "text-muted"}`}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "home" ? "bg-accent text-accent-ink" : "bg-surface text-muted hover:text-ink"}`}
           >
             home
           </button>
           <button
             onClick={() => setView("projects")}
             aria-current={view === "projects" ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "projects" ? "bg-accent text-accent-ink" : "text-muted"}`}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${view === "projects" ? "bg-accent text-accent-ink" : "bg-surface text-muted hover:text-ink"}`}
           >
             {s.navProjetos}
           </button>
@@ -117,7 +121,7 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setLang(l)}
-                      className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "text-muted"}`}
+                      className={`hint-chip rounded-md px-2 py-1 text-xs ${lang === l ? "bg-accent text-accent-ink" : "bg-surface text-muted"}`}
                     >
                       {l.toUpperCase()}
                     </button>
@@ -156,7 +160,8 @@ export default function App() {
     } catch { }
     return DEFAULT_THEME;
   });
-  const [view, setView] = useState<"home" | "projects">("home");
+  const [path, setPath] = useState(() => (typeof window === "undefined" ? "/" : window.location.pathname));
+  const view = viewFromPath(path);
 
   const identity = useGithubProfile(apiBase);
 
@@ -178,8 +183,21 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = lang === "pt" ? "pt-BR" : "en"; }, [lang]);
   useEffect(() => { document.title = `${identity.name} — Desenvolvedor Full Stack`; }, [identity.name]);
 
+  const navigate = useCallback((to: string) => {
+    if (typeof window === "undefined" || to === window.location.pathname) return;
+    window.history.pushState({}, "", to);
+    setPath(to);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
   const go = useCallback((next: "home" | "projects") => {
-    setView((current) => (current === next ? current : next));
+    navigate(next === "home" ? "/" : "/projetos");
+  }, [navigate]);
+
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
@@ -223,12 +241,12 @@ export default function App() {
               exit={{ opacity: 0, x: 40 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             >
-              <List apiBase={apiBase} />
+              <ProjectsPage apiBase={apiBase} path={path} onNavigate={navigate} />
             </motion.div>
           )}
         </AnimatePresence>
       </motion.main>
-      <BottomBar view={view} setView={setView} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+      <BottomBar view={view} setView={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { motion } from "motion/react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -20,13 +20,30 @@ function cardFromRepo(r: { name: string; description: string; url: string; stars
   return { name: r.name, description: r.description ?? "", url: r.url, stars: r.stars ?? 0, language: r.language ?? null, fullName: r.fullName, owner: r.owner, updatedAt: r.updatedAt };
 }
 
-export default function ProjectsPage({ apiBase }: { apiBase: string }) {
-  const path = typeof window !== "undefined" ? window.location.pathname : "/projetos";
-  const match = path.match(/\/projetos\/([^/]+)\/([^/]+)/);
-  return match ? <Detail apiBase={apiBase} owner={decodeURIComponent(match[1])} repo={decodeURIComponent(match[2])} /> : <List apiBase={apiBase} />;
+function projectFromPath(path: string): { owner: string; repo: string } | null {
+  const match = path.match(/^\/projetos\/([^/]+)\/([^/]+)\/?$/);
+  if (!match) return null;
+  try {
+    return { owner: decodeURIComponent(match[1]), repo: decodeURIComponent(match[2]) };
+  } catch { return null; }
 }
 
-export function List({ apiBase, compact = false }: { apiBase: string; compact?: boolean }) {
+function followLink(e: MouseEvent<HTMLAnchorElement>, onNavigate: (to: string) => void) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  onNavigate(e.currentTarget.getAttribute("href") ?? "/");
+}
+
+export default function ProjectsPage({ apiBase, path, onNavigate }: { apiBase: string; path?: string; onNavigate?: (to: string) => void }) {
+  const current = path ?? (typeof window !== "undefined" ? window.location.pathname : "/projetos");
+  const project = projectFromPath(current);
+  const navigate = onNavigate ?? ((to: string) => { window.history.pushState({}, "", to); window.dispatchEvent(new PopStateEvent("popstate")); });
+  return project
+    ? <Detail apiBase={apiBase} owner={project.owner} repo={project.repo} onNavigate={navigate} />
+    : <List apiBase={apiBase} onNavigate={navigate} />;
+}
+
+export function List({ apiBase, compact = false, onNavigate }: { apiBase: string; compact?: boolean; onNavigate?: (to: string) => void }) {
   const [projects, setProjects] = useState<ProjectCard[]>([]);
   const [state, setState] = useState<"loading" | "error" | "none" | "ok">("loading");
 
@@ -45,7 +62,7 @@ export function List({ apiBase, compact = false }: { apiBase: string; compact?: 
 
   return (
     <main className={compact ? "min-w-0" : "mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12"}>
-      {!compact ? <a href="/" className="text-sm text-muted">← home</a> : null}
+      {!compact ? <a href="/" onClick={(e) => followLink(e, onNavigate ?? (() => {}))} className="text-sm text-muted">← home</a> : null}
       {!compact ? <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Projetos</h1> : null}
       {!compact ? <p className="mt-3 text-sm text-muted">{state === "error" ? "sem acesso ao GitHub agora" : state === "ok" ? `${projects.length} repositório(s)` : ""}</p> : null}
       {state === "loading" ? <p className="mt-8 text-muted">carregando…</p> : null}
@@ -65,7 +82,7 @@ export function List({ apiBase, compact = false }: { apiBase: string; compact?: 
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: i * 0.04 }}
               >
-                <a href={`/projetos/${full}`} className={`card group block h-full ${compact ? "p-4" : "p-6"} text-left transition-colors hover:border-accent focus-ring`}>
+                <a href={`/projetos/${full}`} onClick={(e) => followLink(e, onNavigate ?? (() => {}))} className={`card group block h-full ${compact ? "p-4" : "p-6"} text-left transition-colors hover:border-accent focus-ring`}>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-lg font-medium group-hover:text-accent">{p.name}</h2>
                     {p.stars > 0 && <span className="text-xs text-muted">★ {p.stars}</span>}
@@ -85,7 +102,7 @@ export function List({ apiBase, compact = false }: { apiBase: string; compact?: 
   );
 }
 
-function Detail({ apiBase, owner, repo }: { apiBase: string; owner: string; repo: string }) {
+function Detail({ apiBase, owner, repo, onNavigate }: { apiBase: string; owner: string; repo: string; onNavigate?: (to: string) => void }) {
   const [d, setD] = useState<Detail | null>(null);
   const [state, setState] = useState("loading");
   useEffect(() => {
@@ -110,7 +127,7 @@ function Detail({ apiBase, owner, repo }: { apiBase: string; owner: string; repo
   };
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-12">
-      <a href="/projetos" className="text-sm text-muted">← projetos</a>
+      <a href="/projetos" onClick={(e) => followLink(e, onNavigate ?? (() => {}))} className="text-sm text-muted">← projetos</a>
       {state === "loading" ? <p className="mt-8 text-muted">carregando…</p> : null}
       {state === "error" ? <a className="mt-8 inline-block text-accent-strong" href={`https://github.com/${owner}/${repo}`}>fallback GitHub</a> : null}
       {d ? (

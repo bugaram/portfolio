@@ -4,6 +4,7 @@
   --color-bg: #fbf7f4;
   --color-surface: #ffffff;
   --color-surface-2: #f4ede8;
+  --color-card: #f7eee9;
   --color-ink: #4a4038;
   --color-muted: #8a7c72;
   --color-subtle: #a99a8f;
@@ -60,12 +61,11 @@ p { text-wrap: pretty; }
 
 /* tactile glass — visible lines on every light theme */
 .card {
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-line) 74%, var(--color-muted));
+  background: var(--color-card);
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 28%, var(--color-line));
   border-radius: 20px;
-  backdrop-filter: blur(14px) saturate(1.05);
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-surface) 80%, transparent) inset,
+    0 1px 0 color-mix(in srgb, var(--color-surface) 70%, transparent) inset,
     0 24px 60px -44px color-mix(in srgb, var(--color-ink) 38%, transparent);
 }
 .card.cinematic { border-radius: 24px; }
@@ -83,7 +83,7 @@ p { text-wrap: pretty; }
   display: inline-flex; align-items: center; gap: 0.35rem;
   border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
   border-radius: 999px; padding: 0.25rem 0.6rem;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent); color: var(--color-muted);
+  background: var(--color-card); color: var(--color-muted);
 }
 .chip:hover { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
 
@@ -294,7 +294,7 @@ p { text-wrap: pretty; }
 .stack-chip {
   display: grid; place-items: center; width: 36px; height: 36px;
   border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
-  border-radius: 12px; background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  border-radius: 12px; background: var(--color-card);
   cursor: pointer; padding: 0; color: var(--color-muted);
 }
 .stack-chip:hover, .stack-chip:focus-visible {
@@ -305,7 +305,7 @@ p { text-wrap: pretty; }
 .theme-picker {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  background: var(--color-card);
 }
 .theme-picker-list {
   border-radius: 16px;

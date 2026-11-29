@@ -2,6 +2,7 @@ export interface ThemeTokens {
   bg: string;
   surface: string;
   surface2: string;
+  card: string;
   ink: string;
   muted: string;
   subtle: string;
@@ -22,39 +23,31 @@ function tint(glow: number, accent: number, glowSize = "46rem 32rem", accentSize
 export const THEMES: readonly Theme[] = [
   {
     id: "petal", name: "Petal",
-    tokens: { bg: "#fbf7f4", surface: "#ffffff", surface2: "#f4ede8", ink: "#4a4038", muted: "#8a7c72", subtle: "#a99a8f", line: "#eadfd6", accent: "#e8a598", accentStrong: "#d98c7c", accentInk: "#4a2b24", glow: "#f3cdbd", background: tint(72, 32, "48rem 32rem", "42rem 30rem") },
+    tokens: { bg: "#fbf7f4", surface: "#ffffff", surface2: "#f4ede8", card: "#f7eee9", ink: "#4a4038", muted: "#8a7c72", subtle: "#a99a8f", line: "#eadfd6", accent: "#e8a598", accentStrong: "#d98c7c", accentInk: "#4a2b24", glow: "#f3cdbd", background: tint(72, 32, "48rem 32rem", "42rem 30rem") },
   },
   {
     id: "mint", name: "Mint",
-    tokens: { bg: "#f2faf5", surface: "#ffffff", surface2: "#e8f5ec", ink: "#2e4236", muted: "#6f8879", subtle: "#8aa293", line: "#d6eadf", accent: "#8cc9a6", accentStrong: "#6bb38b", accentInk: "#163323", glow: "#c4ebd5", background: tint(76, 34, "44rem 30rem", "38rem 28rem") },
+    tokens: { bg: "#f2faf5", surface: "#ffffff", surface2: "#e8f5ec", card: "#e9f4ed", ink: "#2e4236", muted: "#6f8879", subtle: "#8aa293", line: "#d6eadf", accent: "#8cc9a6", accentStrong: "#6bb38b", accentInk: "#163323", glow: "#c4ebd5", background: tint(76, 34, "44rem 30rem", "38rem 28rem") },
   },
   {
     id: "lavender", name: "Lavender",
-    tokens: { bg: "#f7f4fc", surface: "#ffffff", surface2: "#efe9f7", ink: "#3d3548", muted: "#7a7090", subtle: "#978ca8", line: "#e3dcf0", accent: "#b39ddb", accentStrong: "#9a7fc4", accentInk: "#2a1f3a", glow: "#d9c9f3", background: tint(76, 34) },
+    tokens: { bg: "#f7f4fc", surface: "#ffffff", surface2: "#efe9f7", card: "#f0eaf8", ink: "#3d3548", muted: "#7a7090", subtle: "#978ca8", line: "#e3dcf0", accent: "#b39ddb", accentStrong: "#9a7fc4", accentInk: "#2a1f3a", glow: "#d9c9f3", background: tint(76, 34) },
   },
   {
     id: "sky", name: "Sky",
-    tokens: { bg: "#f1f7fb", surface: "#ffffff", surface2: "#e6f0f7", ink: "#2f4252", muted: "#6b8294", subtle: "#869aa9", line: "#d7e6f1", accent: "#8bb7d9", accentStrong: "#6d9fc4", accentInk: "#16324a", glow: "#cfe5f5", background: "radial-gradient(46rem 32rem at 10% -4%, color-mix(in srgb, var(--color-glow) 70%, transparent), transparent 60%), radial-gradient(42rem 30rem at 100% 8%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 56%)" },
+    tokens: { bg: "#f1f7fb", surface: "#ffffff", surface2: "#e6f0f7", card: "#e8f2f9", ink: "#2f4252", muted: "#6b8294", subtle: "#869aa9", line: "#d7e6f1", accent: "#8bb7d9", accentStrong: "#6d9fc4", accentInk: "#16324a", glow: "#cfe5f5", background: "radial-gradient(46rem 32rem at 10% -4%, color-mix(in srgb, var(--color-glow) 70%, transparent), transparent 60%), radial-gradient(42rem 30rem at 100% 8%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 56%)" },
   },
   {
     id: "lemon", name: "Lemon",
-    tokens: { bg: "#fbf8ec", surface: "#ffffff", surface2: "#f4eed4", ink: "#4a4227", muted: "#8a7f5c", subtle: "#a39873", line: "#ebe2c2", accent: "#e5cf7a", accentStrong: "#d3bb5a", accentInk: "#3a3216", glow: "#f4e9b8", background: "radial-gradient(44rem 30rem at 12% -4%, color-mix(in srgb, var(--color-glow) 75%, transparent), transparent 60%), radial-gradient(40rem 28rem at 100% 8%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 56%)" },
+    tokens: { bg: "#fbf8ec", surface: "#ffffff", surface2: "#f4eed4", card: "#f7f1dc", ink: "#4a4227", muted: "#8a7f5c", subtle: "#a39873", line: "#ebe2c2", accent: "#e5cf7a", accentStrong: "#d3bb5a", accentInk: "#3a3216", glow: "#f4e9b8", background: "radial-gradient(44rem 30rem at 12% -4%, color-mix(in srgb, var(--color-glow) 75%, transparent), transparent 60%), radial-gradient(40rem 28rem at 100% 8%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 56%)" },
   },
   {
     id: "rose", name: "Rose",
-    tokens: { bg: "#fbf3f6", surface: "#ffffff", surface2: "#f6e8ee", ink: "#4a3840", muted: "#8a6f7c", subtle: "#a48995", line: "#f0dce5", accent: "#e6a8c0", accentStrong: "#d488a8", accentInk: "#3a1f2c", glow: "#f3c9da", background: tint(76, 34, "44rem 30rem") },
+    tokens: { bg: "#fbf3f6", surface: "#ffffff", surface2: "#f6e8ee", card: "#f8ebf1", ink: "#4a3840", muted: "#8a6f7c", subtle: "#a48995", line: "#f0dce5", accent: "#e6a8c0", accentStrong: "#d488a8", accentInk: "#3a1f2c", glow: "#f3c9da", background: tint(76, 34, "44rem 30rem") },
   },
   {
     id: "slate", name: "Slate",
-    tokens: { bg: "#f4f5f7", surface: "#ffffff", surface2: "#eceef1", ink: "#38414c", muted: "#6b7684", subtle: "#87919e", line: "#dde1e7", accent: "#b8c4d4", accentStrong: "#9aa9be", accentInk: "#24303d", glow: "#d8e4f0", background: tint(82, 32, "42rem 30rem", "38rem 28rem") },
-  },
-  {
-    id: "cloud", name: "Cloud",
-    tokens: { bg: "#fafafa", surface: "#ffffff", surface2: "#f2f2f2", ink: "#3a3a3a", muted: "#767676", subtle: "#8a8a8a", line: "#e5e5e5", accent: "#c9c9c9", accentStrong: "#b5b5b5", accentInk: "#2b2b2b", glow: "#e9e9e9", background: tint(88, 28, "42rem 30rem", "36rem 28rem") },
-  },
-  {
-    id: "paper", name: "Paper",
-    tokens: { bg: "#fafafa", surface: "#ffffff", surface2: "#f1f1f1", ink: "#18181a", muted: "#66666a", subtle: "#8a8a8e", line: "#e4e4e4", accent: "#8a8a90", accentStrong: "#111113", accentInk: "#ffffff", glow: "#efefef", background: tint(90, 20, "42rem 30rem", "36rem 28rem") },
+    tokens: { bg: "#f4f5f7", surface: "#ffffff", surface2: "#eceef1", card: "#ebf0f6", ink: "#38414c", muted: "#6b7684", subtle: "#87919e", line: "#dde1e7", accent: "#b8c4d4", accentStrong: "#9aa9be", accentInk: "#24303d", glow: "#d8e4f0", background: tint(82, 32, "42rem 30rem", "38rem 28rem") },
   },
 ] as const;
 
@@ -100,6 +93,7 @@ function darkTheme(accent: string, accentStrong: string, glow: string): Theme["t
     bg: "#131316",
     surface: "#1c1c20",
     surface2: "#25252b",
+    card: `color-mix(in srgb, ${glow} 12%, #1c1c20)`,
     ink: "#f3f1ef",
     muted: "#a5a2a0",
     subtle: "#7d7a78",
@@ -121,8 +115,6 @@ const DARK_THEMES: Record<ThemeId, Theme["tokens"]> = {
   lemon: darkTheme("#d0bb6a", "#e9d68d", "#37311e"),
   rose: darkTheme("#d99bb5", "#f2b7cf", "#3b2630"),
   slate: darkTheme("#9fb0c4", "#bdcddd", "#2a313a"),
-  cloud: darkTheme("#bdc0c6", "#d7d9dd", "#303136"),
-  paper: darkTheme("#adadb4", "#d4d4da", "#2c2c31"),
 };
 
 export function darkTokensFor(id: ThemeId): Theme["tokens"] {
@@ -135,7 +127,7 @@ export function applyTheme(id: ThemeId, dark = isDark()) {
     const c = dark ? darkTokensFor(id) : theme.tokens;
     const root = document.documentElement;
     const map: Record<string, string> = {
-      "--color-bg": c.bg, "--color-surface": c.surface, "--color-surface-2": c.surface2,
+      "--color-bg": c.bg, "--color-surface": c.surface, "--color-surface-2": c.surface2, "--color-card": c.card,
       "--color-ink": c.ink, "--color-muted": c.muted, "--color-subtle": c.subtle,
       "--color-line": c.line, "--color-accent": c.accent, "--color-accent-strong": c.accentStrong,
       "--color-accent-ink": c.accentInk, "--color-glow": c.glow,
