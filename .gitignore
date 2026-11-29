@@ -12,3 +12,4 @@ coverage/
 .vercel/
 logs/
 eco
+.playwright-mcp/
