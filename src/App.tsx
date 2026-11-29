@@ -218,7 +218,7 @@ function Hero({ lang, apiBase, identity }: { lang: Lang; apiBase: string; identi
               <SmartText text={s.heroSub(age)} lang={lang} />
             </p>
           </Reveal>
-          <Reveal delay={0.16}><div className="mt-5"><NowPlaying lang={lang} apiBase={apiBase} variant="hero" /></div></Reveal>
+          <Reveal delay={0.16}><div className="hero-presence mt-5"><NowPlaying lang={lang} apiBase={apiBase} variant="hero" /></div></Reveal>
           <Reveal delay={0.2}>
             <div className="mt-8 flex flex-wrap gap-3">
               <MagneticButton href="/projetos">{s.ctaProjects}</MagneticButton>
@@ -226,7 +226,7 @@ function Hero({ lang, apiBase, identity }: { lang: Lang; apiBase: string; identi
             </div>
           </Reveal>
           <Reveal delay={0.28}>
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+            <div className="hero-meta mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
               <span><SmartText text={lang === "en" ? "Since 2018" : "Desde 2018"} lang={lang} /></span>
               <span className="text-line">•</span>
               <span><SmartText text={lang === "en" ? "Pro dev since 2021" : "Dev profissional desde 2021"} lang={lang} /></span>
@@ -260,12 +260,15 @@ function Sobre({ lang, identity }: { lang: Lang; identity: GithubProfile }) {
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="card flex h-full flex-col gap-4 p-6">
+          <div className="card identity-card flex h-full flex-col gap-4 p-6">
             <img src={identity.avatarUrl} alt={`Avatar GitHub de @${identity.login}`} className="h-20 w-20 rounded-2xl object-cover" />
             <div><p className="font-display text-xl font-medium">{identity.name}</p><p className="text-sm text-muted">{s.role}</p></div>
             <a href={identity.htmlUrl} className="inline-flex items-center gap-1.5 text-sm text-accent hover:text-accent-strong">
               <GitBranch size={15} /> {prettyUrl(identity.htmlUrl)}
             </a>
+            <div className="identity-socials border-t border-line pt-4">
+              <SocialIcons socials={socials} />
+            </div>
           </div>
         </Reveal>
       </div>
@@ -298,7 +301,7 @@ function Contato({ lang }: { lang: Lang }) {
           <h2 className="section-title mt-4">{s.contatoTitle}</h2>
         </Reveal>
         <Reveal delay={0.05}>
-          <div className="mt-8"><SocialIcons socials={socials} /></div>
+          <div className="social-panel card mt-8"><SocialIcons socials={socials} /></div>
         </Reveal>
       </div>
     </section>

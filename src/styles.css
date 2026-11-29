@@ -229,6 +229,34 @@ p { text-wrap: pretty; }
 .presence-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-strong)); transition: width 0.3s linear; }
 .presence-meta { font-variant-numeric: tabular-nums; }
 
+/* home — presença e redes em destaque */
+.hero-presence {
+  display: inline-block; max-width: min(456px, 100%); padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 42%, var(--color-line));
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+  box-shadow: 0 30px 70px -48px color-mix(in srgb, var(--color-accent-strong) 80%, var(--color-ink));
+}
+.hero-presence > div { max-width: none; margin: 0; }
+.hero-meta {
+  width: fit-content; padding: 0.55rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-line) 80%, var(--color-accent));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.identity-card { background: color-mix(in srgb, var(--color-surface) 82%, var(--color-accent) 18%); }
+.identity-socials ul { justify-content: flex-start; gap: 0.5rem; }
+.identity-socials a { width: 44px; height: 44px; border-radius: 14px; }
+.identity-socials svg { width: 18px; height: 18px; }
+.social-panel {
+  display: inline-block; padding: 1.25rem 1.75rem; border-radius: 24px;
+  background: color-mix(in srgb, var(--color-surface) 78%, var(--color-accent) 22%);
+}
+.social-panel ul { gap: 1.25rem; }
+.social-panel a { width: 64px; height: 64px; border-radius: 20px; }
+.social-panel svg { width: 28px; height: 28px; }
+
 /* centered section titles */
 .section-title {
   margin-left: auto; margin-right: auto;
