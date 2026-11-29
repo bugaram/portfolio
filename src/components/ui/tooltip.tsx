@@ -65,6 +65,7 @@ export function Hint({
           className={`inline-flex min-w-0 ${className}`}
           onClick={() => setOpen((v) => !v)}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
         >
           <TooltipTrigger asChild>{children}</TooltipTrigger>
         </span>
