@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import {
   siDart, siTypescript, siJavascript, siCplusplus, siKotlin, siGo, siLua,
   siPython, siRust, siFlutter, siNextdotjs, siReact, siSvelte, siAngular,
   siNodedotjs, siMongodb, siPostgresql, siDocker, siLinux, siGit, siGithubactions,
   type SimpleIcon,
 } from "simple-icons";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 
 interface StackItem {
   name: string;
@@ -38,20 +38,7 @@ const STACKS: StackItem[] = [
   { name: "GitHub Actions", detail: "Build de .apk, .exe e .deb; publicação automática nas releases.", color: "#2088ff", icon: siGithubactions },
 ];
 
-const ROTATE_MS = 2600;
-const FOCUS_HOLD_MS = 6000;
-
-function curveY(t: number): number {
-  return 26 + Math.sin(Math.PI * t) * 150;
-}
-
-function tipAlign(index: number, total: number): string {
-  if (index < 3) return " tip-left";
-  if (index > total - 4) return " tip-right";
-  return "";
-}
-
-function StackIcon({ item, size = 26 }: { item: StackItem; size?: number }) {
+function StackIcon({ item, size = 20 }: { item: StackItem; size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill={item.color}>
       <path d={item.icon.path} />
@@ -59,97 +46,33 @@ function StackIcon({ item, size = 26 }: { item: StackItem; size?: number }) {
   );
 }
 
-function ArcNode({
-  item,
-  index,
-  total,
-  selected,
-  onSelect,
-}: {
-  item: StackItem;
-  index: number;
-  total: number;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const t = total > 1 ? index / (total - 1) : 0.5;
-  const x = total <= 7 ? 9 + t * 82 : 4 + t * 92;
-  const y = (curveY(t) / 210) * 100;
-
-  return (
-    <motion.button
-      type="button"
-      role="option"
-      aria-selected={selected}
-      aria-label={item.name}
-      onClick={onSelect}
-      layout
-      initial={{ opacity: 0, scale: 0.7 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.7 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      style={{ left: `${x}%`, top: `${y}%` }}
-      className={`stack-node${selected ? " is-selected" : ""}${tipAlign(index, total)}`}
-    >
-      <StackIcon item={item} />
-      <span className="stack-node-tip" role="tooltip">{item.detail}</span>
-    </motion.button>
-  );
-}
-
 export default function LanguageCinema() {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [focusKey, setFocusKey] = useState(0);
-  const selected = STACKS[selectedIndex] ?? STACKS[0];
-
-  useEffect(() => {
-    const delay = focusKey === 0 ? ROTATE_MS : FOCUS_HOLD_MS;
-    const id = window.setTimeout(() => {
-      setSelectedIndex((current) => (current + 1) % STACKS.length);
-    }, delay);
-    return () => window.clearTimeout(id);
-  }, [selectedIndex, focusKey]);
-
-  function focus(index: number) {
-    setSelectedIndex(index);
-    setFocusKey((key) => key + 1);
-  }
-
-  const windowSize = 3;
-  const half = Math.floor(windowSize / 2);
-  const visible = Array.from({ length: windowSize }, (_, slot) => {
-    const index = (selectedIndex + slot - half + STACKS.length) % STACKS.length;
-    return { item: STACKS[index], index: slot, total: windowSize, selected: slot === half, onSelect: () => focus(index) };
-  });
-
   return (
-    <div className="stack-cinema">
-      <div className="stack-featured">
-        <motion.div
-          key={selected.name}
-          className="stack-featured-set"
-          initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="stack-featured-icon"><StackIcon item={selected} size={44} /></span>
-          <h3 className="stack-featured-name font-display">{selected.name}</h3>
-          <p className="stack-featured-detail">{selected.detail}</p>
-        </motion.div>
-      </div>
-
-      <div className="stack-arc-scroll">
-        <div className="stack-arc" role="listbox" aria-label="Ferramentas do dia a dia">
-          <svg className="stack-arc-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 9 25 Q 50 100 91 25" />
-          </svg>
-          <AnimatePresence initial={false}>
-            {visible.map((node) => (
-              <ArcNode key={node.item.name} {...node} />
-            ))}
-          </AnimatePresence>
-        </div>
-      </div>
-    </div>
+    <TooltipProvider delayDuration={120} skipDelayDuration={200}>
+      <ul className="stack-row" aria-label="Ferramentas do dia a dia">
+        {STACKS.map((item) => (
+          <li key={item.name}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <motion.button
+                  type="button"
+                  aria-label={item.name}
+                  className="stack-chip"
+                  whileHover={{ y: -3, scale: 1.12, rotate: -4 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 24 }}
+                >
+                  <StackIcon item={item} />
+                </motion.button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[220px] whitespace-normal text-left">
+                <span className="block font-display">{item.name}</span>
+                <span className="mt-0.5 block !font-normal text-muted">{item.detail}</span>
+              </TooltipContent>
+            </Tooltip>
+          </li>
+        ))}
+      </ul>
+    </TooltipProvider>
   );
 }

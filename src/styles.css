@@ -270,19 +270,6 @@ p { text-wrap: pretty; }
 .home-compact .presence-art { width: 132px; height: 132px; }
 .home-compact .presence-card { padding: 1.15rem; width: 100%; max-width: none; }
 .home-compact .presence-card > div { gap: 1rem; }
-.home-compact .stack-cinema { margin-top: 0; }
-.home-compact .stack-featured { min-height: 48px; }
-.home-compact .stack-featured-icon { width: 40px; height: 40px; }
-.home-compact .stack-featured-icon svg { width: 22px; height: 22px; }
-.home-compact .stack-featured-name { font-size: 1.5rem; }
-.home-compact .stack-arc-scroll { width: 100%; padding: 1rem 0.5rem 0.25rem; }
-.home-compact .stack-arc { width: 100%; height: 84px; }
-.home-compact .stack-node:nth-of-type(1) { top: 24% !important; left: 9% !important; }
-.home-compact .stack-node:nth-of-type(3) { top: 24% !important; left: 91% !important; }
-.home-compact .stack-node:nth-of-type(2) { top: 62% !important; left: 50% !important; }
-.home-compact .stack-node { width: 30px; height: 30px; }
-.home-compact .stack-node svg { width: 16px; height: 16px; }
-.home-compact .stack-node-tip { display: none; }
 .home-compact ul.grid li a { padding: 0.6rem; }
 .home-compact ul.grid { gap: 0.5rem; }
 .home-compact ul.grid li a p { display: none; }
@@ -300,75 +287,22 @@ p { text-wrap: pretty; }
   font-weight: 800; line-height: 1.1; letter-spacing: -0.045em;
 }
 
-/* stack cinema — compact U-curve */
-.stack-cinema { margin-top: 3rem; position: relative; }
-.stack-featured {
-  position: relative; z-index: 3; text-align: center;
-  display: grid; place-items: center; min-height: 92px;
+/* skill row */
+.stack-row {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.5rem; width: 100%;
 }
-.stack-featured-set { display: grid; justify-items: center; gap: 0.35rem; }
-.stack-featured-icon {
-  display: grid; place-items: center; width: 64px; height: 64px;
+.stack-chip {
+  display: grid; place-items: center; width: 36px; height: 36px;
   border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
-  border-radius: 20px; background: var(--color-surface);
-  box-shadow: 0 16px 34px -24px color-mix(in srgb, var(--color-ink) 55%, transparent);
-}
-.stack-featured-name {
-  margin: 0; font-family: var(--font-display); font-size: clamp(2.1rem, 5vw, 3.2rem);
-  font-weight: 800; line-height: 1; letter-spacing: -0.045em;
-}
-.stack-featured-detail { display: none; }
-.stack-arc-scroll {
-  margin-top: 0.5rem; overflow-x: auto; overflow-y: hidden;
-  padding: 3.25rem 1rem 1rem; scrollbar-width: none;
-}
-.stack-arc-scroll::-webkit-scrollbar { display: none; }
-.stack-arc {
-  position: relative; width: 980px; height: 210px; margin: 0 auto;
-}
-.stack-arc-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.stack-arc-line path {
-  fill: none; stroke: color-mix(in srgb, var(--color-line) 88%, var(--color-muted));
-  stroke-width: 1.5; stroke-dasharray: 4 7;
-}
-.stack-node {
-  position: absolute; z-index: 2; transform: translate(-50%, -50%);
-  display: grid; place-items: center; width: 46px; height: 46px;
-  border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
-  border-radius: 15px; background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  border-radius: 12px; background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   cursor: pointer; padding: 0; color: var(--color-muted);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
-.stack-node:hover, .stack-node:focus-visible {
-  border-color: color-mix(in srgb, var(--color-accent-strong) 60%, var(--color-line));
-}
-.stack-node.is-selected {
+.stack-chip:hover, .stack-chip:focus-visible {
   border-color: var(--color-accent-strong);
   background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
-.stack-node svg { display: block; }
-.stack-node-tip {
-  position: absolute; left: 50%; bottom: calc(100% + 10px);
-  transform: translate(-50%, 5px);
-  width: max-content; max-width: none; white-space: nowrap;
-  border-radius: 10px; border: 1px solid color-mix(in srgb, var(--color-line) 70%, var(--color-muted));
-  background: var(--color-surface); color: var(--color-ink);
-  padding: 0.4rem 0.65rem; font-size: 0.72rem; font-weight: 700; text-align: left;
-  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--color-ink) 55%, transparent);
-  opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease;
-}
-.stack-node.tip-left .stack-node-tip { left: 0; transform: translate(0, 5px); }
-.stack-node.tip-right .stack-node-tip { left: auto; right: 0; transform: translate(0, 5px); }
-.stack-node:hover .stack-node-tip,
-.stack-node:focus-visible .stack-node-tip,
-.stack-node:focus .stack-node-tip { opacity: 1; transform: translate(-50%, 0); }
-.stack-node.tip-left:hover .stack-node-tip,
-.stack-node.tip-left:focus-visible .stack-node-tip,
-.stack-node.tip-left:focus .stack-node-tip { transform: translate(0, 0); }
-.stack-node.tip-right:hover .stack-node-tip,
-.stack-node.tip-right:focus-visible .stack-node-tip,
-.stack-node.tip-right:focus .stack-node-tip { transform: translate(0, 0); }
+.stack-chip svg { display: block; }
 .theme-picker {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--color-line) 78%, var(--color-muted));
@@ -423,23 +357,9 @@ p { text-wrap: pretty; }
 
 @media (max-width: 767px) {
   .section { padding-top: 5.5rem; padding-bottom: 3.5rem; }
-  .stack-cinema { margin-top: 1.5rem; }
-  .stack-featured { min-height: 132px; }
-  .stack-featured-detail {
-    display: block; max-width: 32ch; margin: 0.2rem 0 0;
-    color: var(--color-muted); font-size: 0.76rem; line-height: 1.45;
-  }
-  .stack-arc-scroll {
-    margin-left: -0.5rem; margin-right: -0.5rem;
-    padding: 1.75rem 0.5rem 0.5rem; overflow: hidden;
-  }
-  .stack-arc { width: 100%; min-width: 0; height: 168px; }
-  .stack-node { width: 34px; height: 34px; border-radius: 11px; }
-  .stack-node svg { width: 18px; height: 18px; }
-  .stack-node-tip { display: none; }
-  .stack-featured-icon { width: 54px; height: 54px; border-radius: 17px; }
-  .stack-featured-icon svg { width: 34px; height: 34px; }
-  .stack-featured-name { font-size: 2rem; }
+  .stack-row { gap: 0.4rem; }
+  .stack-chip { width: 32px; height: 32px; border-radius: 11px; }
+  .stack-chip svg { width: 17px; height: 17px; }
   .project-readme {
     max-height: 62vh; overflow-y: auto; overscroll-behavior: contain;
     font-size: 0.88rem; line-height: 1.55;

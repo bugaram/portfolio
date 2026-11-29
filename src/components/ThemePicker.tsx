@@ -2,22 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../motionPrefs";
 import { Check, Moon, Palette, Sun, X } from "@phosphor-icons/react";
-import { THEMES, isDark, type Theme, type ThemeId } from "../themes";
+import { THEMES, darkTokensFor, isDark, type Theme, type ThemeId } from "../themes";
 import { STRINGS, type Lang } from "../i18n";
 
 function Skeleton({ theme, dark = false }: { theme: Theme; dark?: boolean }) {
-  const raw = theme.tokens;
-  const c = dark ? {
-    ...raw,
-    bg: `color-mix(in srgb, ${raw.bg} 6%, #050506)`,
-    surface: `color-mix(in srgb, ${raw.surface} 10%, #0a0a0d)`,
-    surface2: `color-mix(in srgb, ${raw.surface2} 14%, #101014)`,
-    ink: `color-mix(in srgb, ${raw.ink} 88%, #ffffff)`,
-    line: `color-mix(in srgb, ${raw.line} 22%, #000000)`,
-    accent: `color-mix(in srgb, ${raw.accent} 42%, color-mix(in srgb, ${raw.ink} 88%, #ffffff))`,
-    accentStrong: raw.accentStrong,
-    glow: `color-mix(in srgb, ${raw.glow} 12%, #000000)`,
-  } : raw;
+  const c = dark ? darkTokensFor(theme.id as ThemeId) : theme.tokens;
   // O background do tema usa var(--color-*); dentro do modal essas vars são do tema ativo.
   // Substituir pelos valores do próprio tema mantém cada preview com a sua cor.
   const background = c.background
@@ -168,7 +157,7 @@ export default function ThemePicker({
                         <div className="mt-1.5 flex items-center gap-1.5 px-0.5 pb-0.5">
                           <span
                             className="h-3 w-3 shrink-0 rounded-full border border-line"
-                            style={{ background: theme.tokens.accent }}
+                            style={{ background: (dark ? darkTokensFor(theme.id as ThemeId) : theme.tokens).accent }}
                           />
                           <span className="min-w-0 flex-1 truncate font-display text-xs font-bold">
                             {theme.name}

@@ -95,38 +95,26 @@ export function isDark() {
   try { return localStorage.getItem(DARK_KEY) === "1"; } catch { return false; }
 }
 
-function mix(hex: string, target: string, amount: number): string {
-  const parse = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [r, g, b] = parse(hex);
-  const [tr, tg, tb] = parse(target);
-  const out = [r, g, b].map((v, i) => Math.round(v + ([tr, tg, tb][i] - v) * amount));
-  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-}
+const DARK_THEMES: Record<ThemeId, Theme["tokens"]> = {
+  petal: { bg: "#241a17", surface: "#30231f", surface2: "#3b2b26", ink: "#f8ebe4", muted: "#d9b9aa", subtle: "#b69a8c", line: "#503a33", accent: "#f0a998", accentStrong: "#ffbca9", accentInk: "#2b1510", glow: "#6d3d31", background: tint(58, 24) },
+  mint: { bg: "#12231b", surface: "#1b3026", surface2: "#244132", ink: "#e8f6ed", muted: "#a9c9b6", subtle: "#87a894", line: "#315443", accent: "#8fd3aa", accentStrong: "#a6e8c2", accentInk: "#10281b", glow: "#2c6849", background: tint(62, 26) },
+  lavender: { bg: "#1e1a29", surface: "#292238", surface2: "#352b48", ink: "#f1ebfa", muted: "#c2b5dc", subtle: "#9c8cbb", line: "#453a5e", accent: "#bda5e8", accentStrong: "#d1bbf5", accentInk: "#1c1430", glow: "#4d3978", background: tint(60, 24) },
+  sky: { bg: "#13202a", surface: "#1b2c3a", surface2: "#24394b", ink: "#e9f3fa", muted: "#a9c3d7", subtle: "#83a1b9", line: "#2e4a60", accent: "#8cc8ef", accentStrong: "#a9d9fa", accentInk: "#0c2233", glow: "#2f5d80", background: tint(64, 22) },
+  lemon: { bg: "#252212", surface: "#322e1b", surface2: "#413c24", ink: "#faf5d9", muted: "#d6ca9c", subtle: "#aea27a", line: "#554c2d", accent: "#e9d481", accentStrong: "#f6e49c", accentInk: "#292207", glow: "#6d5b22", background: tint(62, 24) },
+  rose: { bg: "#281a20", surface: "#35242e", surface2: "#452b39", ink: "#fae9f0", muted: "#d9b3c3", subtle: "#b18d9d", line: "#5b3f4c", accent: "#efa9c6", accentStrong: "#ffc2da", accentInk: "#2d1320", glow: "#74405a", background: tint(62, 24) },
+  slate: { bg: "#191f26", surface: "#232b35", surface2: "#2e3945", ink: "#e9eef5", muted: "#aeb9c7", subtle: "#8895a5", line: "#3a4655", accent: "#a9bfd8", accentStrong: "#c2d4e9", accentInk: "#162230", glow: "#3d536d", background: tint(66, 20) },
+  cloud: { bg: "#1e1f22", surface: "#28292d", surface2: "#33353a", ink: "#f2f2f3", muted: "#b8b9bd", subtle: "#94959a", line: "#3e4045", accent: "#cfd0d4", accentStrong: "#e4e5e8", accentInk: "#1a1b1e", glow: "#4a4c52", background: tint(70, 18) },
+  paper: { bg: "#1b1b1d", surface: "#242427", surface2: "#2f2f33", ink: "#f4f4f5", muted: "#b4b4b7", subtle: "#909094", line: "#3a3a3e", accent: "#b9b9c0", accentStrong: "#e3e3e6", accentInk: "#151516", glow: "#414147", background: tint(72, 16) },
+};
 
-function darkTokens(c: Theme["tokens"]): Theme["tokens"] {
-  const ink = mix(c.ink, "#ffffff", 0.88);
-  const accent = mix(c.accent, ink, 0.42);
-  const compact = `radial-gradient(70rem 44rem at 8% -6%, ${mix(c.glow, "#000000", 0.86)}, transparent 62%), radial-gradient(58rem 38rem at 100% 8%, ${mix(c.accent, "#000000", 0.9)}, transparent 58%)`;
-  return {
-    bg: mix(c.bg, "#050506", 0.94),
-    surface: mix(c.surface, "#0a0a0d", 0.9),
-    surface2: mix(c.surface2, "#101014", 0.86),
-    ink,
-    muted: mix(c.muted, ink, 0.5),
-    subtle: mix(c.subtle, ink, 0.38),
-    line: mix(c.line, "#000000", 0.78),
-    accent,
-    accentStrong: mix(c.accentStrong, ink, 0.58),
-    accentInk: mix(c.bg, "#000000", 0.92),
-    glow: mix(c.glow, "#000000", 0.88),
-    background: compact,
-  };
+export function darkTokensFor(id: ThemeId): Theme["tokens"] {
+  return DARK_THEMES[id] ?? DARK_THEMES.sky;
 }
 
 export function applyTheme(id: ThemeId, dark = isDark()) {
   const run = () => {
     const theme = THEMES.find((t) => t.id === id) ?? THEMES[0];
-    const c = dark ? darkTokens(theme.tokens) : theme.tokens;
+    const c = dark ? darkTokensFor(id) : theme.tokens;
     const root = document.documentElement;
     const map: Record<string, string> = {
       "--color-bg": c.bg, "--color-surface": c.surface, "--color-surface-2": c.surface2,
