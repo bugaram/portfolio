@@ -88,8 +88,8 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
   const s = STRINGS[lang];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2.5">
-        <div className="flex items-center gap-1 rounded-full border border-line p-1">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-2 sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-3">
+        <div className="order-1 flex items-center gap-1 rounded-full border border-line p-1">
           <button
             onClick={() => setView("home")}
             aria-current={view === "home" ? "page" : undefined}
@@ -105,7 +105,10 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
             {s.navProjetos}
           </button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="social-u order-3 flex w-full justify-center sm:order-2 sm:w-auto">
+          <SocialIcons socials={socials} />
+        </div>
+        <div className="order-2 flex items-center gap-2 sm:order-3">
           <div className="flex items-center gap-1 rounded-lg border border-line p-1">
             {(["pt", "en"] as Lang[]).map((l) => (
               <button
