@@ -49,6 +49,14 @@ export const THEMES: readonly Theme[] = [
     id: "slate", name: "Slate",
     tokens: { bg: "#f4f5f7", surface: "#ffffff", surface2: "#eceef1", card: "#ebf0f6", ink: "#38414c", muted: "#6b7684", subtle: "#87919e", line: "#dde1e7", accent: "#b8c4d4", accentStrong: "#9aa9be", accentInk: "#24303d", glow: "#d8e4f0", background: tint(82, 32, "42rem 30rem", "38rem 28rem") },
   },
+  {
+    id: "cloud", name: "Cloud",
+    tokens: { bg: "#fafafa", surface: "#ffffff", surface2: "#f2f2f2", card: "#f4f4f4", ink: "#3a3a3a", muted: "#767676", subtle: "#8a8a8a", line: "#e5e5e5", accent: "#c9c9c9", accentStrong: "#b5b5b5", accentInk: "#2b2b2b", glow: "#e9e9e9", background: tint(88, 28, "42rem 30rem", "36rem 28rem") },
+  },
+  {
+    id: "paper", name: "Paper",
+    tokens: { bg: "#fafafa", surface: "#ffffff", surface2: "#f1f1f1", card: "#f2f2f2", ink: "#18181a", muted: "#66666a", subtle: "#8a8a8e", line: "#e4e4e4", accent: "#8a8a90", accentStrong: "#111113", accentInk: "#ffffff", glow: "#efefef", background: tint(90, 20, "42rem 30rem", "36rem 28rem") },
+  },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
@@ -115,6 +123,8 @@ const DARK_THEMES: Record<ThemeId, Theme["tokens"]> = {
   lemon: darkTheme("#d0bb6a", "#e9d68d", "#37311e"),
   rose: darkTheme("#d99bb5", "#f2b7cf", "#3b2630"),
   slate: darkTheme("#9fb0c4", "#bdcddd", "#2a313a"),
+  cloud: darkTheme("#bdc0c6", "#d7d9dd", "#303136"),
+  paper: darkTheme("#adadb4", "#d4d4da", "#2c2c31"),
 };
 
 export function darkTokensFor(id: ThemeId): Theme["tokens"] {

@@ -322,11 +322,11 @@ p { text-wrap: pretty; }
 }
 
 .modal-backdrop {
-  background-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
-  backdrop-filter: blur(12px) saturate(0.96);
-  -webkit-backdrop-filter: blur(12px) saturate(0.96);
+  background: transparent;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
-.modal-backdrop > .card { backdrop-filter: blur(16px); }
+.modal-backdrop > .card { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 
 @media (max-width: 767px) {
   .section { padding-top: 5.5rem; padding-bottom: 3.5rem; }
