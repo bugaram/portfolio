@@ -12,8 +12,6 @@
 
 <p align="center"><img src="./assets/hero.svg" alt="portfolio" width="100%" /></p>
 
-<p align="center"><img src="./assets/pulse.svg" alt="portfolio pulse" width="100%" /></p>
-
 <p align="center">
   <img src="./assets/desktop.png" alt="portfolio desktop" width="100%" />
 </p>
