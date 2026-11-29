@@ -242,6 +242,7 @@ p { text-wrap: pretty; }
 .home-compact .card img.h-20 { width: 4rem; height: 4rem; }
 .home-compact #top img.h-20,
 .home-compact .home-compact img.h-20 { width: 5rem; height: 5rem; }
+.home-compact .identity-avatar { width: 152px; height: 152px; }
 .home-compact .presence-art { width: 132px; height: 132px; }
 .home-compact .presence-card { padding: 1.15rem; width: 100%; max-width: none; }
 .home-compact .presence-card > div { gap: 1rem; }

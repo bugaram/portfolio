@@ -17,16 +17,16 @@ const apiBase = import.meta.env.VITE_API_URL ?? "";
 
 function Identity({ identity }: { identity: GithubProfile }) {
   return (
-    <div className="flex items-center justify-center gap-3 text-left">
+    <div className="identity flex flex-col items-center gap-2 text-center">
       <img
         src={identity.avatarUrl}
         alt={`Avatar GitHub de @${identity.login}`}
-        className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-1 ring-line"
+        className="identity-avatar h-38 w-38 shrink-0 rounded-[28px] object-cover ring-1 ring-line"
       />
       <div className="min-w-0">
-        <p className="truncate font-display text-2xl font-medium">{identity.name}</p>
-        <a href={identity.htmlUrl} className="inline-flex items-center gap-1 text-xs text-muted hover:text-accent-strong">
-          <GitBranch size={12} /> {identity.htmlUrl.replace(/^https?:\/\//, "")}
+        <p className="truncate font-display text-3xl font-medium">{identity.name}</p>
+        <a href={identity.htmlUrl} className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent-strong">
+          <GitBranch size={13} /> {identity.htmlUrl.replace(/^https?:\/\//, "")}
         </a>
       </div>
     </div>
