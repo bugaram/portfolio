@@ -10,6 +10,9 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-82%25-3178C6?style=flat-square&labelColor=0A0A0A" />
 </p>
 
+<p align="center"><img src="./assets/hero.svg" alt="portfolio" width="100%" /></p>
+
+<p align="center"><img src="./assets/pulse.svg" alt="portfolio pulse" width="100%" /></p>
 
 <p align="center">
   <img src="./assets/desktop.png" alt="portfolio desktop" width="100%" />
@@ -23,6 +26,8 @@
 
 Home de portfólio em tela única: perfil GitHub, presença do Discord e do Spotify, skill rail com tooltips, projetos embutidos com deep link /projetos/:owner/:repo e barra inferior em U. A API local em server.mjs serve o site e agrega GitHub, Last.fm, Lanyard e Spotify com cache e SPA fallback.
 
+<p align="center"><img src="./assets/profile.svg" alt="portfolio profile" width="100%" /></p>
+
 ## Como funciona
 
 O portfólio roda em uma única tela: a API local em `server.mjs` entrega o site e os dados agregados. As quatro etapas abaixo mostram como o conteúdo chega à interface.
@@ -31,7 +36,7 @@ O portfólio roda em uma única tela: a API local em `server.mjs` entrega o site
 |:--|:--|:--|:--|
 | 1. Importar | URL do GitHub ou texto | Lê metadados, licença, linguagens, README, árvore e arquivos relevantes | `Project` |
 | 2. Escanear | Arquivos do projeto | Detecta rotas HTTP, host/porta, comandos, stack, versão e findings | Dados estruturados |
-| 3. Compor | `Project` | Monta Markdown com seções explicativas e badges na paleta mono | README |
+| 3. Compor | `Project` | Monta Markdown com seções explicativas, Mermaid, badges e SVGs na paleta mono | README + assets |
 | 4. Publicar | Artefatos | Grava `README.md` e os previews em `assets/` no repositório | Documentação no GitHub |
 
 Fontes usadas na varredura: `src/App.tsx`, `src/components/ProjectsPage.tsx`, `src/themes.ts`, `server.mjs`, `railway.json`.
@@ -62,6 +67,18 @@ npm run build
 npm run api:build
 ```
 
+<p align="center"><img src="./assets/terminal.svg" alt="terminal" width="100%" /></p>
+
+## Languages
+
+<p align="center"><img src="./assets/languages.svg" alt="languages" width="100%" /></p>
+
+| Language | Share |
+|:--|--:|
+| TypeScript | 82.0% |
+| CSS | 12.0% |
+| JavaScript | 6.0% |
+
 ## Card
 
 ```text
@@ -77,6 +94,16 @@ npm run api:build
 │ $ npm run dev                                        │
 └──────────────────────────────────────────────────────┘
 ```
+
+## Metrics
+
+<p align="center"><img src="./assets/stats.svg" alt="metrics" width="100%" /></p>
+
+| Metric | Value | Note |
+|:--|:--|:--|
+| Rotas | **10** | API local |
+| Temas | **9** | claro e escuro |
+| Domínio | **bugs.lat** | Railway |
 
 ## Stack
 
@@ -239,6 +266,8 @@ A configuração do documento é feita pelo objeto `Project` enviado a `/api/gen
 
 ## Rede
 
+<p align="center"><img src="./assets/runtime.svg" alt="runtime" width="100%" /></p>
+
 Host: `0.0.0.0:8787/http`
 
 Endereço de escuta encontrado no código. Clientes e agentes chegam por aqui; cada aresta do diagrama mostra quem chama quem e com qual operação.
@@ -253,6 +282,10 @@ flowchart LR
   server_mjs -->|HTTPS| ws_audioscrobbler_com
   server_mjs -->|HTTPS| api_spotify_com
 ```
+
+## Findings
+
+<p align="center"><img src="./assets/findings.svg" alt="findings" width="100%" /></p>
 
 ## Arquitetura
 
@@ -287,6 +320,5 @@ flowchart LR
 
 ---
 <sub>readkit.project/v1 · MIT © bugaram · <a href="https://bugs.lat">bugs.lat</a> · <a href="https://github.com/bugaram/portfolio">repo</a></sub>
-
 
 
