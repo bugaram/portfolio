@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
-import { GitBranch } from "@phosphor-icons/react";
+import { DotsThree, FolderSimple, GitBranch, House } from "@phosphor-icons/react";
 import { ageOn, profile, socials } from "./data/profile";
 import useGithubProfile, { type GithubProfile } from "./hooks/useGithubProfile";
 import { STRINGS, bio, type Lang, LANG_KEY } from "./i18n";
@@ -91,34 +91,38 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
   setTheme: (t: ThemeId, origin?: { x: number; y: number }, dark?: boolean) => void;
 }) {
   const s = STRINGS[lang];
+  const languages = [["pt", "Português"], ["en", "English"]] as const;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-2 sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-3">
-        <div className="order-1 flex items-center gap-1 rounded-full border border-line bg-card p-1">
+    <nav aria-label={lang === "pt" ? "Navegação principal" : "Main navigation"} className="bottom-nav fixed inset-x-0 bottom-0 z-40">
+      <div className="bottom-nav-inner mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 sm:px-5 sm:py-3">
+        <div className="bottom-nav-pages order-1 flex items-center gap-1 rounded-full border border-line bg-card p-1">
           <button
             onClick={() => setView("home")}
             aria-current={view === "home" ? "page" : undefined}
             data-active={view === "home"}
-            className="nav-seg rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
+            className="nav-seg bottom-nav-page rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
           >
-            home
+            <House size={16} className="sm:hidden" aria-hidden="true" />
+            <span className="sm:hidden">{lang === "pt" ? "Início" : "Home"}</span>
+            <span className="hidden sm:inline">home</span>
           </button>
           <button
             onClick={() => setView("projects")}
             aria-current={view === "projects" ? "page" : undefined}
             data-active={view === "projects"}
-            className="nav-seg rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
+            className="nav-seg bottom-nav-page rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
           >
+            <FolderSimple size={16} className="sm:hidden" aria-hidden="true" />
             {s.navProjetos}
           </button>
         </div>
-        <div className="social-u order-3 flex w-full justify-center sm:order-2 sm:w-auto">
+        <div className="social-u order-2 hidden justify-center sm:flex">
           <SocialIcons socials={socials} />
         </div>
         <TooltipProvider delayDuration={120} skipDelayDuration={200}>
           <div className="order-2 flex items-center gap-2 sm:order-3">
-            <div className="flex items-center gap-1 rounded-lg border border-line bg-card p-1">
-              {([["pt", "Português"], ["en", "English"]] as const).map(([l, name]) => (
+            <div className="hidden items-center gap-1 rounded-lg border border-line bg-card p-1 sm:flex">
+              {languages.map(([l, name]) => (
                 <Tooltip key={l}>
                   <TooltipTrigger asChild>
                     <button
@@ -141,6 +145,38 @@ function BottomBar({ view, setView, lang, setLang, theme, setTheme }: {
               </TooltipTrigger>
               <TooltipContent side="top">{s.theme}</TooltipContent>
             </Tooltip>
+            <button
+              type="button"
+              popoverTarget="mobile-nav-more"
+              aria-label={lang === "pt" ? "Mais opções" : "More options"}
+              className="bottom-nav-more focus-ring grid place-items-center rounded-full border border-line text-ink sm:hidden"
+            >
+              <DotsThree size={22} weight="bold" aria-hidden="true" />
+            </button>
+            <div id="mobile-nav-more" popover="auto" className="bottom-nav-popover card p-4 sm:hidden">
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-ink">{lang === "pt" ? "Idioma" : "Language"}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {languages.map(([l, name]) => (
+                    <button
+                      key={l}
+                      type="button"
+                      lang={l}
+                      onClick={() => setLang(l)}
+                      aria-pressed={lang === l}
+                      data-active={lang === l}
+                      className="nav-seg min-h-11 rounded-xl px-2 text-sm font-medium"
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-4 space-y-2 border-t border-line pt-3">
+                <p className="text-sm font-semibold text-ink">{lang === "pt" ? "Links sociais" : "Social links"}</p>
+                <SocialIcons socials={socials} />
+              </div>
+            </div>
           </div>
         </TooltipProvider>
       </div>
@@ -205,6 +241,7 @@ export default function App() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (document.querySelector("#mobile-nav-more:popover-open")) return;
       if (e.key === "ArrowRight") go("projects");
       else if (e.key === "ArrowLeft") go("home");
     }
@@ -223,7 +260,7 @@ export default function App() {
       <motion.main
         id="top"
         onPanEnd={onPanEnd}
-        className="relative min-h-[calc(100vh-4.5rem)] overflow-hidden pb-20"
+        className="relative min-h-[calc(100vh-4.5rem)] overflow-hidden pb-20 mobile-dock-content"
       >
         <AnimatePresence mode="wait" initial={false}>
           {view === "home" ? (
